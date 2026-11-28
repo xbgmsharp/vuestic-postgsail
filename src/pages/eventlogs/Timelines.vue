@@ -187,6 +187,18 @@ v-if="entry.linkType" name="chevron_right" size="16px"
               label: t('timeline.view_logbook'),
               linkType: 'internal',
               to: {
+                name: 'journal',
+                query: {
+                  start_date: row.startDate,
+                  end_date: row.endDate,
+                },
+              },
+            },
+            {
+              icon: 'print',
+              label: t('timeline.print_logbook'),
+              linkType: 'internal',
+              to: {
                 name: 'logslapse',
                 query: {
                   start_date: row.startDate,

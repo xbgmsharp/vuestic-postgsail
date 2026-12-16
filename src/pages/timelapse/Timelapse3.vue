@@ -1,12 +1,10 @@
 <template>
-  <div class="leaflet-maps" style="height: 100%">
+  <div class="leaflet-maps">
     <template v-if="apiError">
       <va-alert color="danger" outline class="mb-4">{{ $t('api.error') }}: {{ apiError }}</va-alert>
     </template>
     <va-inner-loading :loading="isBusy">
-      <va-card class="leaflet-maps-page__widget">
-        <div id="mapContainer" ref="mapContainer" class="leaflet-map leaflet-map__full" />
-      </va-card>
+      <div id="mapContainer" ref="mapContainer" class="leaflet-map leaflet-map__full" />
     </va-inner-loading>
   </div>
 </template>
@@ -25,7 +23,7 @@
     sailBoatSailsIcon,
   } from '../../components/maps/leafletHelpers.js'
 
-  import { ref, onMounted, nextTick } from 'vue'
+  import { ref, onMounted, nextTick, watch } from 'vue'
   import { useRoute } from 'vue-router'
   import { useI18n } from 'vue-i18n'
   import { setAppTitle } from '../../utils/app.js'
@@ -115,8 +113,7 @@
     delay = ref(route.query.delay || 0),
     zoom = ref(route.query.zoom || 13),
     color = ref(route.query.color || 'dodgerblue'),
-    //map_height = ref(route.query.height || 'calc(100vh - 4.5rem)'),
-    map_height = ref(route.query.height || `calc(100vh - var(--va-navbar-height, 64px))`),
+    map_height = ref(route.query.height || 'calc(100dvh - 4.5rem)'),
     moorage_overlay = ref(parseBooleanQueryParam(route.query.moorage_overlay, true)),
     instruments = ref(parseBooleanQueryParam(route.query.instruments, true))
 
@@ -154,10 +151,22 @@
     return obj
   }
 
+  watch(isSidebarMinimized, () => {
+    if (map.value) {
+      setTimeout(() => {
+        map.value.invalidateSize()
+      }, 300)
+    }
+  })
+
   onMounted(async () => {
     // Set sidebar to minimized on map load
     isSidebarMinimized.value = true
     await nextTick() // Wait for DOM to update
+    // Reset scroll position: app-layout__page is the scroll container and its scrollTop
+    // persists across SPA navigation, shifting the map content and hiding top controls.
+    const pageEl = document.querySelector('.app-layout__page')
+    if (pageEl) pageEl.scrollTop = 0
     const title = t('timelapse.title') + ': ' + vesselName
     document.title = setAppTitle(title)
     isBusy.value = true
@@ -728,8 +737,7 @@
     }
   }
   .leaflet-map {
-    width: 100vw;
-    //height: calc(100vh - var(--va-navbar-height, 64px));
+    width: 100%;
     height: v-bind(map_height);
     position: relative;
     overflow: hidden;

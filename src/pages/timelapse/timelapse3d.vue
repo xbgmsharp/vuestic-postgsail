@@ -167,7 +167,7 @@
     delay = ref(route.query.delay || 0),
     zoom = ref(route.query.zoom || 13),
     color = ref(colors[route.query.color] || [30, 144, 255, 200]), // Default to dodgerblue
-    map_height = ref(route.query.height || `calc(100vh - var(--va-navbar-height, 64px))`),
+    map_height = ref(route.query.height || 'calc(100dvh - 4.5rem)'),
     moorage_overlay = ref(parseBooleanQueryParam(route.query.moorage_overlay, true)),
     instruments = ref(parseBooleanQueryParam(route.query.instruments, true)),
     pitch = ref(parseInt(route.query.pitch) || 55),
@@ -354,6 +354,10 @@
     // Set sidebar to minimized on map load
     isSidebarMinimized.value = true
     await nextTick() // Wait for DOM to update
+    // Reset scroll position: app-layout__page is the scroll container and its scrollTop
+    // persists across SPA navigation, shifting the map content and hiding top controls.
+    const pageEl = document.querySelector('.app-layout__page')
+    if (pageEl) pageEl.scrollTop = 0
     const title = t('timelapse.title') + ': ' + vesselName
     document.title = setAppTitle(title)
     isBusy.value = true
@@ -420,6 +424,8 @@
       overlay = new MapboxOverlay({ interleaved: true })
       map.value.addControl(overlay)
       updateVisualization()
+      // Resize after navigation so MapLibre syncs canvas to the settled CSS dimensions
+      setTimeout(() => map.value && map.value.resize(), 300)
       setTimeout(togglePlayPause, delay.value * 1000) // Initial delay before starting animation
     })
   }
@@ -730,7 +736,7 @@
 <style>
   /* Unscoped to affect parent */
   .app-layout__page:has(.leaflet-map) {
-    overflow-y: hidden !important;
+    overflow: hidden !important;
     padding: 0 !important;
   }
 </style>
@@ -1019,8 +1025,8 @@
   }
 
   .leaflet-map {
-    width: 100vw;
-    height: calc(100vh - var(--va-navbar-height, 64px));
+    width: 100%;
+    height: v-bind(map_height);
     position: relative;
     overflow: hidden;
     margin: 0;

@@ -1,5 +1,19 @@
 <template>
-  <VaForm id="signup-form" ref="form" name="signup" autocomplete="on" @submit.prevent="onsubmit()">
+  <!-- Keycloak registration redirect (SaaS) -->
+  <template v-if="kcEnabled">
+    <va-inner-loading :loading="isBusy">
+      <div class="flex flex-col gap-3">
+        <p class="text-sm text-center mb-1" style="color: var(--va-secondary)">
+          {{ $t('auth.signup_redirect_hint') }}
+        </p>
+        <va-button size="large" class="w-full" @click="register()">
+          {{ $t('auth.createAccount') }}
+        </va-button>
+      </div>
+    </va-inner-loading>
+  </template>
+
+  <VaForm v-else id="signup-form" ref="form" name="signup" autocomplete="on" @submit.prevent="onsubmit()">
     <template v-if="apiError">
       <va-alert color="danger" outline class="mb-4"> {{ $t('api.error') }}: {{ apiError }} </va-alert>
     </template>
@@ -92,6 +106,14 @@
   import { useI18n } from 'vue-i18n'
   import { useGlobalStore } from '../../../stores/global-store'
   import { useForm, useToast } from 'vuestic-ui'
+  import { initiateRegister, isKeycloakEnabled } from '../../../services/keycloak'
+
+  const kcEnabled = isKeycloakEnabled()
+
+  async function register() {
+    isBusy.value = true
+    await initiateRegister()
+  }
 
   const GlobalStore = useGlobalStore()
   const { t } = useI18n()

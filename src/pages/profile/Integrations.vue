@@ -14,7 +14,13 @@
 
       <div class="flex items-center justify-between">
         <label class="text-regularMedium font-semibold">{{ t('profile.windy.enabled') }}</label>
-        <VaSwitch :model-value="windyEnabled" size="small" outline @update:model-value="saveWindy" />
+        <VaSwitch
+          :model-value="windyEnabled"
+          size="small"
+          outline
+          :disabled="GlobalStore.readOnly"
+          @update:model-value="saveWindy"
+        />
       </div>
 
       <!-- station_id / password / last_metric come from vessel settings (metadata.user_data.windy) -->
@@ -65,7 +71,7 @@
             :model-value="nfl.enabled"
             size="small"
             outline
-            :disabled="needsKey"
+            :disabled="GlobalStore.readOnly || needsKey"
             @update:model-value="saveField('enabled', $event)"
           />
         </div>
@@ -81,6 +87,7 @@
           outline
           autocomplete="off"
           :placeholder="t('profile.noforeignland.api_key_placeholder')"
+          :disabled="GlobalStore.readOnly"
           @change="saveApiKey"
         >
           <template #appendInner>
@@ -118,12 +125,20 @@
     <div class="flex flex-col p-4 space-y-4 bg-backgroundSecondary rounded-lg">
       <h3 class="h3">{{ t('profile.mcp_integration') }}</h3>
       <p class="text-sm va-text-secondary">{{ t('profile.msg.mcp_integration') }}</p>
-      <div class="flex flex-wrap items-center gap-4">
-        <GetMCPToken />
-        <a href="https://github.com/xbgmsharp/postgsail-mcp-server" target="_blank" class="va-link link text-sm"
-          >PostgSail MCP Server on GitHub</a
-        >
-      </div>
+      <template v-if="kcEnabled">
+        <VaAlert color="success" outline class="m-0">
+          <template #icon><VaIcon size="20px" name="check_circle" /></template>
+          {{ t('profile.msg.mcp_sso_access') }}
+        </VaAlert>
+      </template>
+      <template v-else>
+        <div class="flex flex-wrap items-center gap-4">
+          <GetMCPToken />
+          <a href="https://github.com/xbgmsharp/postgsail-mcp-server" target="_blank" class="va-link link text-sm"
+            >PostgSail MCP Server on GitHub</a
+          >
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -135,10 +150,12 @@
   import { useToast } from 'vuestic-ui'
   import { useGlobalStore } from '../../stores/global-store'
   import { dateFormatUTC, fromNow } from '../../utils/dateFormatter.js'
+  import { isKeycloakEnabled } from '../../services/keycloak'
   import GetMCPToken from './GetMCPToken.vue'
 
   const { t } = useI18n()
   const { init: initToast } = useToast()
+  const kcEnabled = isKeycloakEnabled()
   const GlobalStore = useGlobalStore()
   const { settings } = storeToRefs(GlobalStore)
   const { fetchSettings, updatePref } = GlobalStore
@@ -222,7 +239,7 @@
 
   const saveField = async (field, value) => {
     // Never send null: jsonb_set() returns NULL and the whole preferences column is wiped.
-    if (value === null || typeof value === 'undefined') return false
+    if (GlobalStore.readOnly || value === null || typeof value === 'undefined') return false
     const prefs = settings.value.preferences
     const nested = hasObject()
     let response
@@ -244,6 +261,7 @@
   }
 
   const saveApiKey = async () => {
+    if (GlobalStore.readOnly) return
     const value = (apiKey.value || '').trim()
     apiKey.value = value
     if (value === nfl.value.api_key) return
@@ -263,7 +281,7 @@
   })
 
   const saveWindy = async (value) => {
-    if (typeof value !== 'boolean') return
+    if (GlobalStore.readOnly || typeof value !== 'boolean') return
     const ok = (await updatePref('public_windy', value)) === true
     if (ok) settings.value.preferences.public_windy = value
     notify(ok)

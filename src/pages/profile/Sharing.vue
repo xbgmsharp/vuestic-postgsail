@@ -1,7 +1,18 @@
 <template>
   <div class="flex flex-col space-y-4">
     <div class="flex flex-col p-4 space-y-4 bg-backgroundSecondary rounded-lg">
-      <h3 class="h3">{{ t('profile.public_profile') }}</h3>
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="h3">{{ t('profile.public_profile') }}</h3>
+        <VaChip size="small" outline :color="settings.preferences.public_profile ? 'success' : 'secondary'">
+          {{
+            t(
+              settings.preferences.public_profile
+                ? 'profile.integration.status_active'
+                : 'profile.integration.status_disabled',
+            )
+          }}
+        </VaChip>
+      </div>
 
       <div class="flex flex-col space-y-2">
         <div class="flex items-center justify-between">
@@ -10,6 +21,7 @@
             v-model="settings.preferences.public_profile"
             size="small"
             outline
+            :disabled="GlobalStore.readOnly"
             @update:modelValue="UpdatePref('public_profile', $event)"
           />
         </div>
@@ -38,9 +50,16 @@
                 text-by="description"
                 outline
                 class="w-48 shrink-0"
+                :disabled="GlobalStore.readOnly"
                 @update:model-value="savePublicVessel"
               />
-              <VaInput v-model.trim.lazy="vesselName" outline class="flex-grow" @change="savePublicVessel" />
+              <VaInput
+                v-model.trim.lazy="vesselName"
+                outline
+                class="flex-grow"
+                :disabled="GlobalStore.readOnly"
+                @change="savePublicVessel"
+              />
             </div>
             <p v-if="error_vessel" class="text-sm text-danger">{{ error_vessel }}</p>
           </div>
@@ -48,11 +67,23 @@
           <!-- Stats -->
           <div class="flex flex-col space-y-2">
             <div class="flex items-center justify-between">
-              <label class="text-regularMedium font-semibold">{{ t('profile.public_stats') }}</label>
+              <div class="flex items-center gap-2">
+                <label class="text-regularMedium font-semibold">{{ t('profile.public_stats') }}</label>
+                <VaChip size="small" outline :color="settings.preferences.public_stats ? 'success' : 'secondary'">
+                  {{
+                    t(
+                      settings.preferences.public_stats
+                        ? 'profile.integration.status_active'
+                        : 'profile.integration.status_disabled',
+                    )
+                  }}
+                </VaChip>
+              </div>
               <va-switch
                 v-model="settings.preferences.public_stats"
                 size="small"
                 outline
+                :disabled="GlobalStore.readOnly"
                 @update:modelValue="UpdatePref('public_stats', $event)"
               />
             </div>
@@ -69,11 +100,23 @@
           <!-- Timelapse -->
           <div class="flex flex-col space-y-2">
             <div class="flex items-center justify-between">
-              <label class="text-regularMedium font-semibold">{{ t('profile.public_timelapse') }}</label>
+              <div class="flex items-center gap-2">
+                <label class="text-regularMedium font-semibold">{{ t('profile.public_timelapse') }}</label>
+                <VaChip size="small" outline :color="settings.preferences.public_timelapse ? 'success' : 'secondary'">
+                  {{
+                    t(
+                      settings.preferences.public_timelapse
+                        ? 'profile.integration.status_active'
+                        : 'profile.integration.status_disabled',
+                    )
+                  }}
+                </VaChip>
+              </div>
               <va-switch
                 v-model="settings.preferences.public_timelapse"
                 size="small"
                 outline
+                :disabled="GlobalStore.readOnly"
                 @update:modelValue="UpdatePref('public_timelapse', $event)"
               />
             </div>
@@ -98,11 +141,23 @@
           <!-- Logs list -->
           <div class="flex flex-col space-y-2">
             <div class="flex items-center justify-between">
-              <label class="text-regularMedium font-semibold">{{ t('profile.public_logs_list') }}</label>
+              <div class="flex items-center gap-2">
+                <label class="text-regularMedium font-semibold">{{ t('profile.public_logs_list') }}</label>
+                <VaChip size="small" outline :color="settings.preferences.public_logs_list ? 'success' : 'secondary'">
+                  {{
+                    t(
+                      settings.preferences.public_logs_list
+                        ? 'profile.integration.status_active'
+                        : 'profile.integration.status_disabled',
+                    )
+                  }}
+                </VaChip>
+              </div>
               <va-switch
                 v-model="settings.preferences.public_logs_list"
                 size="small"
                 outline
+                :disabled="GlobalStore.readOnly"
                 @update:modelValue="UpdatePref('public_logs_list', $event)"
               />
             </div>
@@ -119,11 +174,23 @@
           <!-- Log details -->
           <div class="flex flex-col space-y-2">
             <div class="flex items-center justify-between">
-              <label class="text-regularMedium font-semibold">{{ t('profile.public_logs') }}</label>
+              <div class="flex items-center gap-2">
+                <label class="text-regularMedium font-semibold">{{ t('profile.public_logs') }}</label>
+                <VaChip size="small" outline :color="settings.preferences.public_logs ? 'success' : 'secondary'">
+                  {{
+                    t(
+                      settings.preferences.public_logs
+                        ? 'profile.integration.status_active'
+                        : 'profile.integration.status_disabled',
+                    )
+                  }}
+                </VaChip>
+              </div>
               <va-switch
                 v-model="settings.preferences.public_logs"
                 size="small"
                 outline
+                :disabled="GlobalStore.readOnly"
                 @update:modelValue="UpdatePref('public_logs', $event)"
               />
             </div>
@@ -135,11 +202,23 @@
           <!-- Monitoring -->
           <div class="flex flex-col space-y-2">
             <div class="flex items-center justify-between">
-              <label class="text-regularMedium font-semibold">{{ t('profile.public_monitoring') }}</label>
+              <div class="flex items-center gap-2">
+                <label class="text-regularMedium font-semibold">{{ t('profile.public_monitoring') }}</label>
+                <VaChip size="small" outline :color="settings.preferences.public_monitoring ? 'success' : 'secondary'">
+                  {{
+                    t(
+                      settings.preferences.public_monitoring
+                        ? 'profile.integration.status_active'
+                        : 'profile.integration.status_disabled',
+                    )
+                  }}
+                </VaChip>
+              </div>
               <va-switch
                 v-model="settings.preferences.public_monitoring"
                 size="small"
                 outline
+                :disabled="GlobalStore.readOnly"
                 @update:modelValue="UpdatePref('public_monitoring', $event)"
               />
             </div>
@@ -153,6 +232,53 @@
             </a>
           </div>
         </div>
+
+        <!-- Access / password protection -->
+        <div class="flex flex-col space-y-2 pt-4 border-t border-backgroundBorder">
+          <label class="text-regularMedium font-semibold">{{ t('profile.access') }}</label>
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-regularSmall font-semibold">{{ t('profile.access_password') }}</span>
+                <VaChip size="small" outline :color="showPasswordInput ? 'success' : 'secondary'">
+                  {{
+                    t(showPasswordInput ? 'profile.integration.status_active' : 'profile.integration.status_disabled')
+                  }}
+                </VaChip>
+              </div>
+              <p class="text-sm va-text-secondary">{{ t('profile.msg.access_password') }}</p>
+            </div>
+            <va-switch
+              :model-value="showPasswordInput"
+              size="small"
+              outline
+              :disabled="GlobalStore.readOnly || removingPassword || savingPassword"
+              @update:model-value="onPasswordToggle"
+            />
+          </div>
+          <div v-if="showPasswordInput" class="flex gap-2 items-center flex-wrap">
+            <VaInput
+              ref="passwordInputRef"
+              v-model="newPassword"
+              :type="showPassword ? 'text' : 'password'"
+              outline
+              :placeholder="hasPublicPassword ? '••••••••' : ''"
+              :loading="savingPassword"
+              class="flex-grow min-w-0"
+              :disabled="GlobalStore.readOnly"
+              @keydown.enter="savePassword"
+              @blur="onPasswordBlur"
+            >
+              <template #appendInner>
+                <VaIcon
+                  :name="showPassword ? 'visibility_off' : 'visibility'"
+                  class="cursor-pointer"
+                  @click="showPassword = !showPassword"
+                />
+              </template>
+            </VaInput>
+          </div>
+        </div>
       </template>
     </div>
   </div>
@@ -160,7 +286,7 @@
 
 <script setup>
   import { useI18n } from 'vue-i18n'
-  import { ref, computed, onBeforeMount } from 'vue'
+  import { ref, computed, nextTick, onBeforeMount } from 'vue'
   import { storeToRefs } from 'pinia'
   import { useGlobalStore } from '../../stores/global-store'
   import { useToast } from 'vuestic-ui'
@@ -172,6 +298,63 @@
   const { fetchSettings, updatePref } = GlobalStore
   const localpref = ref({})
   const error_vessel = ref('')
+
+  // Access password
+  const newPassword = ref('')
+  const showPassword = ref(false)
+  const savingPassword = ref(false)
+  const removingPassword = ref(false)
+  const pendingPasswordEnable = ref(false)
+  const passwordInputRef = ref(null)
+  const hasPublicPassword = computed(() => !!settings.value.preferences?.public_password)
+  const showPasswordInput = computed(() => hasPublicPassword.value || pendingPasswordEnable.value)
+
+  const onPasswordToggle = async (val) => {
+    if (GlobalStore.readOnly) return
+    if (!val) {
+      pendingPasswordEnable.value = false
+      newPassword.value = ''
+      await removePassword()
+    } else {
+      pendingPasswordEnable.value = true
+      await nextTick()
+      passwordInputRef.value?.$el?.querySelector('input')?.focus()
+    }
+  }
+
+  const onPasswordBlur = async () => {
+    if (!newPassword.value && !hasPublicPassword.value) {
+      pendingPasswordEnable.value = false
+    } else if (newPassword.value) {
+      await savePassword()
+    }
+  }
+
+  const savePassword = async () => {
+    if (GlobalStore.readOnly || !newPassword.value) return
+    savingPassword.value = true
+    try {
+      const ok = await UpdatePref('public_password', newPassword.value)
+      if (ok) {
+        settings.value.preferences.public_password = newPassword.value
+        newPassword.value = ''
+        pendingPasswordEnable.value = false
+      }
+    } finally {
+      savingPassword.value = false
+    }
+  }
+
+  const removePassword = async () => {
+    if (GlobalStore.readOnly) return
+    removingPassword.value = true
+    try {
+      const ok = await UpdatePref('public_password', null)
+      if (ok) settings.value.preferences.public_password = null
+    } finally {
+      removingPassword.value = false
+    }
+  }
 
   const vesselPrefixOptions = ref([
     { value: 'SV', text: 'SV', description: 'SV - Sailing Vessel' },
@@ -207,13 +390,14 @@
   })
 
   const savePublicVessel = async () => {
+    if (GlobalStore.readOnly) return
     const combined = fullVesselName.value
     const ok = await UpdatePref('public_vessel', combined)
     if (ok) settings.value.public_vessel = combined
   }
 
   const UpdatePref = async (key, value) => {
-    if (!key || typeof value === 'undefined') return false
+    if (GlobalStore.readOnly || !key || typeof value === 'undefined') return false
     if (key === 'public_vessel') {
       const regex = /^\w{3,15}$/
       if (!regex.test(value)) {

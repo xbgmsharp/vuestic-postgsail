@@ -66,11 +66,19 @@
                       outline
                       class="flex-1"
                       :maxlength="30"
+                      :disabled="globalStore.readOnly"
                       autofocus
                       @keydown.enter="saveRename(item)"
                       @keydown.esc="cancelRename"
                     />
-                    <va-button size="small" icon="check" preset="plain" :loading="isSaving" @click="saveRename(item)" />
+                    <va-button
+                      size="small"
+                      icon="check"
+                      preset="plain"
+                      :loading="isSaving"
+                      :disabled="globalStore.readOnly"
+                      @click="saveRename(item)"
+                    />
                     <va-button size="small" icon="close" preset="plain" @click="cancelRename" />
                   </div>
                   <div class="flex flex-col gap-1">
@@ -82,6 +90,7 @@
                       text-by="text"
                       outline
                       class="max-w-xs"
+                      :disabled="globalStore.readOnly"
                     />
                   </div>
                 </div>
@@ -93,8 +102,21 @@
                     {{ t('profile.stays_type.parent_type_badge', [parentLabel(item.parentCode)]) }}
                   </va-chip>
                 </div>
-                <va-button size="small" icon="edit" preset="plain" @click="startRename(item)" />
-                <va-button size="small" icon="delete" preset="plain" color="danger" @click="confirmDeleteType(item)" />
+                <va-button
+                  size="small"
+                  icon="edit"
+                  preset="plain"
+                  :disabled="globalStore.readOnly"
+                  @click="startRename(item)"
+                />
+                <va-button
+                  size="small"
+                  icon="delete"
+                  preset="plain"
+                  color="danger"
+                  :disabled="globalStore.readOnly"
+                  @click="confirmDeleteType(item)"
+                />
               </template>
             </div>
           </div>
@@ -109,12 +131,13 @@
                   outline
                   class="flex-1"
                   :maxlength="30"
+                  :disabled="globalStore.readOnly"
                   autofocus
                   :placeholder="t('profile.stays_type.add_placeholder')"
                   @keydown.enter="saveNewType"
                   @keydown.esc="cancelAdd"
                 />
-                <va-button icon="check" :loading="isSaving" @click="saveNewType">
+                <va-button icon="check" :loading="isSaving" :disabled="globalStore.readOnly" @click="saveNewType">
                   {{ t('modals.save') }}
                 </va-button>
                 <va-button preset="plain" @click="cancelAdd">{{ t('modals.cancel') }}</va-button>
@@ -128,12 +151,13 @@
                   text-by="text"
                   outline
                   class="max-w-xs"
+                  :disabled="globalStore.readOnly"
                 />
                 <p class="text-xs va-text-secondary">{{ t('profile.stays_type.parent_type_hint') }}</p>
               </div>
             </div>
           </template>
-          <va-button v-else preset="outline" icon="add" @click="startAdd">
+          <va-button v-else preset="outline" icon="add" :disabled="globalStore.readOnly" @click="startAdd">
             {{ t('profile.stays_type.add_type') }}
           </va-button>
         </div>
@@ -147,12 +171,14 @@
   import { ref, computed } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { useModal, useToast } from 'vuestic-ui'
+  import { useGlobalStore } from '../../stores/global-store'
   import { useStayTypes, useCreateStayType, useRenameStayType, useDeleteStayType } from '../../queries/stay-types'
   import { getStayTypeOptions } from '../../utils/PostgSail'
 
   const { t } = useI18n()
   const { confirm } = useModal()
   const { init: initToast } = useToast()
+  const globalStore = useGlobalStore()
 
   const { data: stayTypesData, isLoading } = useStayTypes()
   const allTypes = computed(() => stayTypesData.value ?? [])
@@ -188,6 +214,7 @@
   const newTypeName = ref('')
   const newTypeParentCode = ref(null)
   function startAdd() {
+    if (globalStore.readOnly) return
     formError.value = ''
     newTypeName.value = ''
     newTypeParentCode.value = null
@@ -200,6 +227,7 @@
     formError.value = ''
   }
   async function saveNewType() {
+    if (globalStore.readOnly) return
     const description = newTypeName.value.trim()
     if (!description) {
       formError.value = t('profile.stays_type.name_required')
@@ -226,6 +254,7 @@
   const editingName = ref('')
   const editingParentCode = ref(null)
   function startRename(item) {
+    if (globalStore.readOnly) return
     formError.value = ''
     editingCode.value = item.value
     editingName.value = item.text
@@ -237,6 +266,7 @@
     editingParentCode.value = null
   }
   async function saveRename(item) {
+    if (globalStore.readOnly) return
     const description = editingName.value.trim()
     if (!description) {
       formError.value = t('profile.stays_type.name_required')
@@ -265,6 +295,7 @@
   /* Delete — no usage_count column on this table, so the confirmation stays
      generic rather than naming a specific affected count. */
   async function confirmDeleteType(item) {
+    if (globalStore.readOnly) return
     const ok = await confirm({
       message: t('profile.stays_type.delete_confirm', [item.text]),
       title: t('profile.stays_type.delete_title'),

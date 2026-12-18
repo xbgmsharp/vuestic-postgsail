@@ -31,91 +31,196 @@
     <div class="flex flex-col p-4 space-y-4 bg-backgroundSecondary rounded-lg">
       <h3 class="h3">{{ t('profile.general_preferences') }}</h3>
 
-      <!-- Language -->
-      <div class="flex flex-col space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-regularMedium font-semibold">{{ t('profile.language') }}</label>
-          <va-select
-            v-model="selectedLanguage"
-            :options="languageOptions"
-            text-by="label"
-            value-by="code"
+      <div class="flex flex-col space-y-6 pl-4 border-l-2 border-primary">
+        <!-- Language -->
+        <div class="flex flex-col space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-regularMedium font-semibold">{{ t('profile.language') }}</label>
+            <va-select
+              v-model="selectedLanguage"
+              :options="languageOptions"
+              text-by="label"
+              value-by="code"
+              outline
+              class="w-48"
+              :disabled="GlobalStore.readOnly"
+              @update:modelValue="updateLanguage"
+            />
+          </div>
+          <p class="text-sm va-text-secondary">{{ t('profile.msg.language') }}</p>
+        </div>
+
+        <!-- Theme -->
+        <div class="flex flex-col space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-regularMedium font-semibold">{{ t('profile.theme.title') }}</label>
+            <va-button-toggle
+              v-model="selectedTheme"
+              :options="themeOptions"
+              outline
+              size="large"
+              :disabled="GlobalStore.readOnly"
+              @update:modelValue="updateTheme"
+            />
+          </div>
+          <p class="text-sm va-text-secondary">{{ t('profile.msg.theme') }}</p>
+        </div>
+
+        <!-- Preferred Homepage -->
+        <div class="flex flex-col space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-regularMedium font-semibold">{{ t('profile.preferred_homepage') }}</label>
+            <va-select
+              v-model="settings.preferences.preferred_homepage"
+              :options="homepage_options"
+              text-by="text"
+              value-by="value"
+              outline
+              class="w-48"
+              :disabled="GlobalStore.readOnly"
+              @update:modelValue="UpdatePref('preferred_homepage', $event)"
+            />
+          </div>
+          <p class="text-sm va-text-secondary">{{ t('profile.msg.preferred_homepage') }}</p>
+        </div>
+
+        <!-- Imperial Units -->
+        <div class="flex flex-col space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-regularMedium font-semibold">{{ t('profile.use_imperial_units') }}</label>
+            <va-switch
+              v-model="settings.preferences.use_imperial_units"
+              size="small"
+              outline
+              :disabled="GlobalStore.readOnly"
+              @update:modelValue="UpdatePref('use_imperial_units', $event)"
+            />
+          </div>
+          <p class="text-sm va-text-secondary">{{ t('profile.msg.use_imperial_units') }}</p>
+        </div>
+
+        <!-- Website -->
+        <div class="flex flex-col space-y-1">
+          <label class="text-regularMedium font-semibold">{{ t('profile.website') }}</label>
+          <p class="text-sm va-text-secondary">{{ t('profile.msg.website') }}</p>
+          <VaInput
+            v-model="settings.preferences.website"
             outline
-            class="w-48"
-            @update:modelValue="updateLanguage"
+            placeholder="(e.g. https://openplotter.cloud)"
+            :disabled="GlobalStore.readOnly"
+            @change="UpdatePref('website', settings.preferences.website)"
           />
         </div>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.language') }}</p>
-      </div>
 
-      <!-- Theme -->
-      <div class="flex flex-col space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-regularMedium font-semibold">{{ t('profile.theme.title') }}</label>
-          <va-button-toggle
-            v-model="selectedTheme"
-            :options="themeOptions"
+        <!-- Instagram Handle -->
+        <div class="flex flex-col space-y-1">
+          <label class="text-regularMedium font-semibold">{{ t('profile.instagram_handle') }}</label>
+          <p class="text-sm va-text-secondary">{{ t('profile.msg.instagram_handle') }}</p>
+          <VaInput
+            v-model="settings.preferences.instagram_handle"
             outline
-            size="large"
-            @update:modelValue="updateTheme"
+            placeholder="(e.g. @postgsail)"
+            :disabled="GlobalStore.readOnly"
+            @change="UpdatePref('instagram_handle', settings.preferences.instagram_handle)"
           />
         </div>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.theme') }}</p>
       </div>
+    </div>
 
-      <!-- Preferred Homepage -->
-      <div class="flex flex-col space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-regularMedium font-semibold">{{ t('profile.preferred_homepage') }}</label>
-          <va-select
-            v-model="settings.preferences.preferred_homepage"
-            :options="homepage_options"
-            text-by="text"
-            value-by="value"
-            outline
-            class="w-48"
-            @update:modelValue="UpdatePref('preferred_homepage', $event)"
-          />
+    <!-- Security (SaaS / Keycloak only) -->
+    <div v-if="kcEnabled" class="flex flex-col p-4 space-y-4 bg-backgroundSecondary rounded-lg">
+      <h3 class="h3">{{ t('profile.security') }}</h3>
+
+      <div class="flex flex-col space-y-6 pl-4 border-l-2 border-primary">
+        <!-- Passkey -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-col space-y-0.5">
+            <label class="text-regularMedium font-semibold">{{ t('profile.passkey') }}</label>
+            <p class="text-sm va-text-secondary">{{ t('profile.msg.passkey') }}</p>
+          </div>
+          <va-button
+            preset="secondary"
+            icon="fingerprint"
+            class="shrink-0"
+            :disabled="GlobalStore.readOnly"
+            @click="setupPasskey"
+          >
+            {{ t('profile.setup_passkey') }}
+          </va-button>
         </div>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.preferred_homepage') }}</p>
-      </div>
 
-      <!-- Imperial Units -->
-      <div class="flex flex-col space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-regularMedium font-semibold">{{ t('profile.use_imperial_units') }}</label>
-          <va-switch
-            v-model="settings.preferences.use_imperial_units"
-            size="small"
-            outline
-            @update:modelValue="UpdatePref('use_imperial_units', $event)"
-          />
+        <!-- Two-factor authentication -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-col space-y-0.5">
+            <label class="text-regularMedium font-semibold">{{ t('profile.two_factor_auth') }}</label>
+            <p class="text-sm va-text-secondary">{{ t('profile.msg.two_factor_auth') }}</p>
+          </div>
+          <va-button
+            preset="secondary"
+            icon="verified_user"
+            class="shrink-0"
+            :disabled="GlobalStore.readOnly"
+            @click="setupTotp"
+          >
+            {{ t('profile.setup_2fa') }}
+          </va-button>
         </div>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.use_imperial_units') }}</p>
-      </div>
 
-      <!-- Website -->
-      <div class="flex flex-col space-y-1">
-        <label class="text-regularMedium font-semibold">{{ t('profile.website') }}</label>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.website') }}</p>
-        <VaInput
-          v-model="settings.preferences.website"
-          outline
-          placeholder="(e.g. https://openplotter.cloud)"
-          @change="UpdatePref('website', settings.preferences.website)"
-        />
-      </div>
+        <!-- Linked accounts (GitHub / Google) -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-col space-y-0.5">
+            <label class="text-regularMedium font-semibold">{{ t('profile.linked_accounts') }}</label>
+            <p class="text-sm va-text-secondary">{{ t('profile.msg.linked_accounts') }}</p>
+          </div>
+          <va-button
+            preset="secondary"
+            icon="link"
+            class="shrink-0"
+            :href="linkedAccountsUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            :disabled="GlobalStore.readOnly"
+          >
+            {{ t('profile.manage') }}
+          </va-button>
+        </div>
 
-      <!-- Instagram Handle -->
-      <div class="flex flex-col space-y-1">
-        <label class="text-regularMedium font-semibold">{{ t('profile.instagram_handle') }}</label>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.instagram_handle') }}</p>
-        <VaInput
-          v-model="settings.preferences.instagram_handle"
-          outline
-          placeholder="(e.g. @postgsail)"
-          @change="UpdatePref('instagram_handle', settings.preferences.instagram_handle)"
-        />
+        <!-- Device activity -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-col space-y-0.5">
+            <label class="text-regularMedium font-semibold">{{ t('profile.device_activity') }}</label>
+            <p class="text-sm va-text-secondary">{{ t('profile.msg.device_activity') }}</p>
+          </div>
+          <va-button
+            preset="secondary"
+            icon="devices"
+            class="shrink-0"
+            :href="deviceActivityUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ t('profile.view') }}
+          </va-button>
+        </div>
+
+        <!-- Signing in -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-col space-y-0.5">
+            <label class="text-regularMedium font-semibold">{{ t('profile.signing_in') }}</label>
+            <p class="text-sm va-text-secondary">{{ t('profile.msg.signing_in') }}</p>
+          </div>
+          <va-button
+            preset="secondary"
+            icon="manage_accounts"
+            class="shrink-0"
+            :href="signingInUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            :disabled="GlobalStore.readOnly"
+          >
+            {{ t('profile.manage') }}
+          </va-button>
+        </div>
       </div>
     </div>
 
@@ -126,7 +231,7 @@
         This will permanently delete all your data and account. This action cannot be undone.
       </p>
       <div>
-        <va-button color="danger" icon="delete" @click="handleDelete">
+        <va-button color="danger" icon="delete" :disabled="GlobalStore.readOnly" @click="handleDelete">
           {{ t('profile.delete_account') }}
         </va-button>
       </div>
@@ -140,8 +245,9 @@
   import { storeToRefs } from 'pinia'
   import { useGlobalStore } from '../../stores/global-store'
   import { useToast, useModal, useColors } from 'vuestic-ui'
-  import { useRouter } from 'vue-router'
+  import { useRouter, useRoute } from 'vue-router'
   import PostgSail from '../../services/api-client'
+  import { initiateLogin, isKeycloakEnabled, kcAccountUrl } from '../../services/keycloak'
 
   const { t, locale } = useI18n()
   const { init: initToast } = useToast()
@@ -151,6 +257,11 @@
   const { settings, currentTheme, language } = storeToRefs(GlobalStore)
   const { fetchSettings, updatePref } = GlobalStore
   const router = useRouter()
+  const route = useRoute()
+  const kcEnabled = isKeycloakEnabled()
+  const linkedAccountsUrl = kcEnabled ? kcAccountUrl('linked-accounts') : '#'
+  const deviceActivityUrl = kcEnabled ? kcAccountUrl('device-activity') : '#'
+  const signingInUrl = kcEnabled ? kcAccountUrl('signing-in') : '#'
 
   // ── Account Info ────────────────────────────────────────────────────────────
 
@@ -178,6 +289,7 @@
   const selectedLanguage = ref(language.value || 'gb')
 
   const updateLanguage = (code) => {
+    if (GlobalStore.readOnly) return
     locale.value = code
     GlobalStore.$state.language = code
     language.value = code
@@ -195,6 +307,7 @@
   const selectedTheme = ref(currentTheme.value || currentPresetName.value || 'light')
 
   const updateTheme = (preset) => {
+    if (GlobalStore.readOnly) return
     selectedTheme.value = preset
     currentTheme.value = preset
     const resolved =
@@ -223,7 +336,7 @@
   })
 
   const UpdatePref = async (key, value) => {
-    if (!key || typeof value === 'undefined') return
+    if (GlobalStore.readOnly || !key || typeof value === 'undefined') return
     const response = await updatePref(key, value)
     initToast({
       message: response ? 'Successfully updated' : 'Error updating',
@@ -232,9 +345,22 @@
     })
   }
 
+  // ── Security (SaaS) ─────────────────────────────────────────────────────────
+
+  async function setupPasskey() {
+    if (GlobalStore.readOnly) return
+    await initiateLogin({ action: 'webauthn-register-passwordless', nextPath: route.path })
+  }
+
+  async function setupTotp() {
+    if (GlobalStore.readOnly) return
+    await initiateLogin({ action: 'CONFIGURE_TOTP', nextPath: route.path })
+  }
+
   // ── Delete Account ───────────────────────────────────────────────────────────
 
   const handleDelete = async () => {
+    if (GlobalStore.readOnly) return
     const ok = await confirm({
       message: 'This will permanently delete all my data and account. Do you really want to continue?',
       title: 'Are you sure?',

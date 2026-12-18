@@ -10,6 +10,7 @@
             v-model="settings.preferences.alerting['enabled']"
             size="small"
             outline
+            :disabled="GlobalStore.readOnly"
             @update:modelValue="UpdateVessel('alerting', $event)"
           />
         </div>
@@ -32,6 +33,7 @@
               v-model.number="settings.preferences.alerting.min_notification_interval"
               mask="numeral"
               outline
+              :disabled="GlobalStore.readOnly"
               @change="UpdateVessel('alerting', settings.preferences.alerting)"
             />
           </div>
@@ -41,6 +43,7 @@
               v-model.number="settings.preferences.alerting.high_wind_speed_threshold"
               mask="numeral"
               outline
+              :disabled="GlobalStore.readOnly"
               @change="UpdateVessel('alerting', settings.preferences.alerting)"
             />
           </div>
@@ -50,6 +53,7 @@
               v-model.number="settings.preferences.alerting.low_outdoor_temperature_threshold"
               mask="numeral"
               outline
+              :disabled="GlobalStore.readOnly"
               @change="UpdateVessel('alerting', settings.preferences.alerting)"
             />
           </div>
@@ -59,6 +63,7 @@
               v-model.number="settings.preferences.alerting.low_indoor_temperature_threshold"
               mask="numeral"
               outline
+              :disabled="GlobalStore.readOnly"
               @change="UpdateVessel('alerting', settings.preferences.alerting)"
             />
           </div>
@@ -68,6 +73,7 @@
               v-model.number="settings.preferences.alerting.low_water_temperature_threshold"
               mask="numeral"
               outline
+              :disabled="GlobalStore.readOnly"
               @change="UpdateVessel('alerting', settings.preferences.alerting)"
             />
           </div>
@@ -77,6 +83,7 @@
               v-model.number="settings.preferences.alerting.low_water_depth_threshold"
               mask="numeral"
               outline
+              :disabled="GlobalStore.readOnly"
               @change="UpdateVessel('alerting', settings.preferences.alerting)"
             />
           </div>
@@ -86,6 +93,7 @@
               v-model.number="settings.preferences.alerting.low_pressure_threshold"
               mask="numeral"
               outline
+              :disabled="GlobalStore.readOnly"
               @change="UpdateVessel('alerting', settings.preferences.alerting)"
             />
           </div>
@@ -95,6 +103,7 @@
               v-model.number="settings.preferences.alerting.high_pressure_drop_threshold"
               mask="numeral"
               outline
+              :disabled="GlobalStore.readOnly"
               @change="UpdateVessel('alerting', settings.preferences.alerting)"
             />
           </div>
@@ -104,6 +113,7 @@
               v-model.number="settings.preferences.alerting.low_battery_charge_threshold"
               mask="numeral"
               outline
+              :disabled="GlobalStore.readOnly"
               @change="UpdateVessel('alerting', settings.preferences.alerting)"
             />
           </div>
@@ -113,6 +123,7 @@
               v-model.number="settings.preferences.alerting.low_battery_voltage_threshold"
               mask="numeral"
               outline
+              :disabled="GlobalStore.readOnly"
               @change="UpdateVessel('alerting', settings.preferences.alerting)"
             />
           </div>
@@ -140,7 +151,7 @@
   })
 
   const UpdateVessel = async (key, value) => {
-    if (!key || typeof value === 'undefined') return
+    if (GlobalStore.readOnly || !key || typeof value === 'undefined') return
     const response = await updateVessel(key, value)
     initToast({
       message: response ? 'Successfully updated' : 'Error updating',

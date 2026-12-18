@@ -5,7 +5,17 @@
         {{ t('profile.title') }}
       </va-card-title>
       <va-card-content>
-        <va-tabs v-model="activeTabName" grow>
+        <!-- Mobile: select dropdown replaces horizontal tab bar -->
+        <va-select
+          v-if="isMobile"
+          v-model="activeTabName"
+          :options="tabOptions"
+          value-by="value"
+          text-by="label"
+          outline
+          class="w-full mb-2"
+        />
+        <va-tabs v-else v-model="activeTabName" grow>
           <template #tabs>
             <va-tab name="OverviewTab">{{ t('profile.tabs.overview.title') }}</va-tab>
             <va-tab name="SharingTab">{{ t('profile.tabs.sharing.title') }}</va-tab>
@@ -25,10 +35,22 @@
 </template>
 
 <script lang="ts" setup>
-  import { defineAsyncComponent, ref } from 'vue'
+  import { defineAsyncComponent, ref, computed } from 'vue'
   import { useI18n } from 'vue-i18n'
+  import { storeToRefs } from 'pinia'
+  import { useGlobalStore } from '../../stores/global-store'
 
   const { t } = useI18n()
+  const { isMobile } = storeToRefs(useGlobalStore())
+
+  const tabOptions = computed(() => [
+    { value: 'OverviewTab', label: t('profile.tabs.overview.title') },
+    { value: 'SharingTab', label: t('profile.tabs.sharing.title') },
+    { value: 'StaysTypeTab', label: t('profile.stays_type.title') },
+    { value: 'NotificationsTab', label: t('profile.tabs.notifications.title') },
+    { value: 'AlertingTab', label: t('profile.tabs.alerting.title') },
+    { value: 'IntegrationsTab', label: t('profile.tabs.integrations.title') },
+  ])
 
   const tabs = {
     OverviewTab: defineAsyncComponent(() => import('./Overview.vue')),

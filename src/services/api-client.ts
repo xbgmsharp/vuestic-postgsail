@@ -51,6 +51,10 @@ class ApiClient extends HttpClient {
     return this.post(`rpc/login`, payload)
   }
 
+  async oauth(): Promise<void> {
+    await this.post(`rpc/oauth`)
+  }
+
   async signin(payload: JSObj) {
     return this.post(`rpc/signup`, payload)
   }

@@ -56,12 +56,14 @@
           v-if="doShowAsCards === 1"
           :items="items"
           :loading="moorages.isFetching.value"
+          :disabled="GlobalStore.readOnly"
           @updateDefaultStay="updateDefaultStay"
         />
         <moorage-table
           v-if="doShowAsCards === 2"
           :items="items"
           :loading="moorages.isFetching.value"
+          :disabled="GlobalStore.readOnly"
           @updateDefaultStay="updateDefaultStay"
         />
 
@@ -209,7 +211,7 @@
   const { mutateAsync: updateMoorage } = useUpdateMoorage()
 
   const updateDefaultStay = async (stay_code, id) => {
-    if (!stay_code || stay_code <= 0) return
+    if (GlobalStore.readOnly || !stay_code || stay_code <= 0) return
     try {
       await updateMoorage({ id: String(id), payload: { stay_code } })
     } catch (err) {

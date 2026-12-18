@@ -14,6 +14,10 @@
       type: Boolean,
       required: true,
     },
+    disabled: {
+      type: Boolean,
+      default: false,
+    },
   })
 
   defineEmits<{
@@ -48,6 +52,7 @@
             :id="parseInt(moorage.id)"
             :key="moorage.id"
             :data="parseInt(moorage.default_stay_id)"
+            :disabled="disabled"
             @clickFromChildComponent="(code) => $emit('updateDefaultStay', code, moorage.id)"
           />
         </div>

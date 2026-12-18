@@ -14,6 +14,10 @@
       type: Boolean,
       required: true,
     },
+    disabled: {
+      type: Boolean,
+      default: false,
+    },
   })
 
   const emit = defineEmits<{
@@ -43,6 +47,7 @@
           :id="parseInt(rowData.id)"
           :key="rowData.id"
           :data="parseInt(rowData.default_stay_id)"
+          :disabled="disabled"
           @clickFromChildComponent="(code) => emit('updateDefaultStay', code, rowData.id)"
         />
       </div>

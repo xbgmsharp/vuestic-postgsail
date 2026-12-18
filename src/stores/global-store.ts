@@ -12,6 +12,7 @@ const demo_pattern = /^[A-Za-z0-9._%+-]+@openplotter.cloud$/
 const defaultState = {
   keepLoggedIn: false,
   isLoggedIn: false,
+  tokenExpiresAt: 0,
   isSidebarMinimized: false,
   isMobile: false,
   doShowAsCards: 1,
@@ -123,6 +124,15 @@ const defaultState = {
   },
   badges: {},
   ispublic: false,
+  publicPasswordRequired: false,
+  publicPasswordContext: null as { boat: string; type: string; id: number } | null,
+  publicCapabilities: {
+    public_logs: false,
+    public_logs_list: false,
+    public_stats: false,
+    public_timelapse: false,
+    public_monitoring: false,
+  },
 }
 
 export const useGlobalStore = defineStore('global', {
@@ -136,17 +146,17 @@ export const useGlobalStore = defineStore('global', {
     ).value,
   actions: {
     login(token: string, keepLoggedIn: boolean) {
-      this.token = token
       this.isLoggedIn = true
       this.keepLoggedIn = keepLoggedIn
+      this.token = token
+      // keepLoggedIn=false: enforce 1h TTL client-side; keepLoggedIn=true: rely on server 401
+      this.tokenExpiresAt = keepLoggedIn ? 0 : Date.now() + 60 * 60 * 1000
       return token
-      //return this.fetchSettings()
     },
     logout() {
       this.isLoggedIn = false
       this.token = ''
-      // to update existing refs pointing to preferences:
-      //deepMerge(this.settings, defaultState.settings)
+      this.tokenExpiresAt = 0
       localStorage.removeItem('global')
       localStorage.removeItem('cache')
       localStorage.removeItem('map')
@@ -293,19 +303,43 @@ export const useGlobalStore = defineStore('global', {
       this.badges = await userBadges(user_badges)
       //return this.badges
     },
-    async is_public(boat: string, type: string, id = 0 as number) {
+    async is_public(boat: string, type: string, id = 0 as number, password?: string) {
       const api = new PostgSail()
       try {
-        const response = await api.is_public({ boat: boat, _type: type, _id: id })
-        this.ispublic = response
+        const payload: Record<string, any> = { boat: boat, _type: type, _id: id }
+        if (password !== undefined) payload._password = password
+        const response = await api.is_public(payload)
         console.log('GlobalStore is_public response', response)
+        if (response === null) {
+          // Backend signals a password is required
+          this.publicPasswordRequired = true
+          this.publicPasswordContext = { boat, type, id }
+          return null
+        }
+        this.ispublic = response
         if (this.ispublic == true) {
           api.setHeader('x-is-public', btoa(`${boat},${type},${id}`))
           this.settings.public_vessel = boat
+          this.publicPasswordRequired = false
+          this.publicPasswordContext = null
         }
         return this.ispublic
       } catch (error) {
         console.log(error)
+      }
+    },
+    async checkPublicCapabilities(boat: string) {
+      const api = new PostgSail()
+      const types = ['public_logs', 'public_logs_list', 'public_stats', 'public_timelapse', 'public_monitoring']
+      try {
+        const results = await Promise.all(types.map((type) => api.is_public({ boat, _type: type, _id: 0 })))
+        types.forEach((type, i) => {
+          // null = password-required (enabled but protected) → still show the nav link
+          this.publicCapabilities[type as keyof typeof this.publicCapabilities] =
+            results[i] === true || results[i] === null
+        })
+      } catch (error) {
+        console.log('checkPublicCapabilities error', error)
       }
     },
   },

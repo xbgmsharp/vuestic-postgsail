@@ -12,13 +12,16 @@
           v-if="isLoggedIn || !isPublic"
           class="app-layout__sidebar-wrapper"
           :class="{ minimized: isSidebarMinimized }"
+          @click="onSidebarClick"
         >
-          <div v-if="isFullScreenSidebar" class="flex justify-end">
+          <div v-if="isFullScreenSidebar" class="app-layout__sidebar-header">
+            <!-- `md_close` resolves to ionicons, which are not bundled: the button rendered empty -->
             <va-button
-              class="px-4 py-4"
-              icon="md_close"
+              icon="close"
               preset="plain"
-              color="dark"
+              color="secondary"
+              size="large"
+              :aria-label="t('modals.close')"
               @click="onCloseSidebarButtonClick"
             />
           </div>
@@ -30,7 +33,8 @@
           />
         </div>
         <div class="app-layout__page" :style="{ padding: pagePadding }">
-          <router-view />
+          <PublicPasswordGate v-if="publicPasswordRequired" />
+          <router-view v-else />
         </div>
       </div>
     </div>
@@ -41,17 +45,20 @@
   import { computed, onBeforeUnmount, onBeforeMount, onMounted, ref, nextTick } from 'vue'
   import { storeToRefs } from 'pinia'
   import { onBeforeRouteUpdate, useRouter } from 'vue-router'
+  import { useI18n } from 'vue-i18n'
   import { useGlobalStore } from '../stores/global-store'
   import { useCacheStore } from '../stores/cache-store'
   import { useVesselStore } from '../stores/vessel-store'
 
   import Navbar from '../components/navbar/Navbar.vue'
   import Sidebar from '../components/sidebar/Sidebar.vue'
+  import PublicPasswordGate from '../pages/auth/public/PublicPasswordGate.vue'
   //import LoadingScreen from '../components/loadingScreen.vue'
 
   import { useVersionCheck } from '../composables/useVersionCheck'
   useVersionCheck()
 
+  const { t } = useI18n()
   const GlobalStore = useGlobalStore()
   const { hasLogs } = storeToRefs(GlobalStore)
   const { fetchStats } = GlobalStore
@@ -74,7 +81,7 @@
 
   //const isMobile = ref(false)
   const isTablet = ref(false)
-  const { isSidebarMinimized, isMobile, isPublic, isLoggedIn } = storeToRefs(GlobalStore)
+  const { isSidebarMinimized, isMobile, isPublic, isLoggedIn, publicPasswordRequired } = storeToRefs(GlobalStore)
   const { fetchSettings } = GlobalStore
   const { fetchVessel } = VesselStore
   const { vesselName } = storeToRefs(VesselStore)
@@ -92,7 +99,12 @@
     adjustPadding()
   })
 
+  // Mobile browsers fire `resize` when the address bar collapses on scroll or the
+  // keyboard opens. Only react to width changes, otherwise the open menu snaps shut.
+  let lastWidth = 0
   const onResize = () => {
+    if (window.innerWidth === lastWidth) return
+    lastWidth = window.innerWidth
     isSidebarMinimized.value = checkIsTablet()
 
     isMobile.value = checkIsMobile()
@@ -111,7 +123,7 @@
 
     adjustPadding()
 
-    // Load cache
+    /* Load cache
     const mylogs = await getAPI('logs')
     await getAPI('stays')
     await getAPI('moorages')
@@ -129,8 +141,13 @@
       console.warn('Warning, inconsistent cache data detected. Resetting cache.')
       await CacheStore.resetCache()
     }
-    // Load dynamic data for graph and dashboard
+    */
+    // getTags is needed for logs listing and log details (including anonymous access)
     await getTags()
+
+    // graph_logs* and other authenticated-only calls must not run on anonymous public access
+    if (!GlobalStore.isLoggedIn && GlobalStore.isPublic) return
+
     await Activity()
     await lineChartbyMonth()
     await lineChartbyWeek()
@@ -147,13 +164,14 @@
     } finally {
       //isBusy.value = false
     }
-    console.debug('AppLayout onMounted CacheStore logs', CacheStore.logs.length, mylogs.length, hasLogs.value)
+    //console.debug('AppLayout onMounted CacheStore logs', CacheStore.logs.length, mylogs.length, hasLogs.value)
 
-    // Check for cache consistency against stats
+    /* Check for cache consistency against stats
     if (hasLogs.value != mylogs.length || hasLogs.value != CacheStore.logs.length) {
       console.warn('Warning, inconsistent cache data detected. Resetting cache.')
       await CacheStore.resetCache()
     }
+    */
   })
 
   onBeforeMount(async () => {
@@ -188,7 +206,7 @@
     if (checkIsTablet()) {
       // Collapse sidebar after route change for Mobile
       isSidebarMinimized.value = true
-      isMobile.value = true
+      isMobile.value = checkIsMobile()
     }
   })
 
@@ -200,6 +218,14 @@
   const onCloseSidebarButtonClick = () => {
     isSidebarMinimized.value = true
   }
+
+  // Tapping the entry of the page you are already on does not navigate, so
+  // onBeforeRouteUpdate never fires and the full-screen menu stayed open.
+  const onSidebarClick = (event) => {
+    if (isFullScreenSidebar.value && event.target.closest('a[href]')) {
+      isSidebarMinimized.value = true
+    }
+  }
 </script>
 
 <style lang="scss">
@@ -208,6 +234,8 @@
 
   .app-layout {
     height: 100vh;
+    // dvh tracks the visible viewport on mobile (100vh hides the bottom behind the browser toolbar)
+    height: 100dvh;
     display: flex;
     flex-direction: column;
 
@@ -217,22 +245,38 @@
 
     &__content {
       display: flex;
-      height: calc(100vh - 4.5rem);
+      // Take whatever the navbar leaves (it grows to two rows on mobile for public pages)
+      flex: 1 1 auto;
+      min-height: 0;
       margin-top: 0.5rem;
-      flex: 1;
 
       .app-layout__sidebar-wrapper {
         position: relative;
         height: 100%;
-        background: #ffffff;
+        background: var(--va-background-element);
 
         @media screen and (max-width: $tabletBreakPointPX) {
           &:not(.minimized) {
-            width: 100%;
-            height: 100%;
+            // Full-screen overlay: header row + sidebar filling the rest. Before, the sidebar
+            // was 100% tall *below* the close row, so its last entries were off-screen.
             position: fixed;
-            top: 0;
+            inset: 0;
+            width: auto;
+            height: auto;
             z-index: 999;
+            display: flex;
+            flex-direction: column;
+
+            .va-sidebar {
+              --va-sidebar-height: auto;
+              --va-sidebar-min-height: 0;
+              flex: 1 1 auto;
+              min-height: 0;
+            }
+
+            .va-sidebar__menu {
+              overscroll-behavior: contain;
+            }
           }
 
           .va-sidebar:not(.va-sidebar--minimized) {
@@ -241,6 +285,13 @@
             }
           }
         }
+      }
+
+      .app-layout__sidebar-header {
+        display: flex;
+        justify-content: flex-end;
+        flex: 0 0 auto;
+        padding: 0.75rem 1rem;
       }
     }
 

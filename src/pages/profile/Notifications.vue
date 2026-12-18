@@ -1,181 +1,298 @@
 <template>
-  <div class="flex flex-col space-y-6 md:space-y-4">
-    <!-- Email Notifications Section -->
-    <div class="flex flex-col p-4 space-y-4 bg-backgroundSecondary rounded-lg">
-      <h3 class="h3">{{ t('profile.tabs.notifications.title') }}</h3>
+  <div class="flex flex-col space-y-6">
+    <p class="text-sm va-text-secondary">{{ t('profile.notification_options.safety') }}</p>
+    <p class="text-sm va-text-secondary">{{ t('profile.notification_options.help') }}</p>
 
-      <div class="flex flex-col space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-regularMedium font-semibold">{{ t('profile.email_notifications') }}</label>
-          <va-switch
-            v-model="settings.preferences.email_notifications"
-            size="small"
-            outline
-            @update:modelValue="UpdatePref('email_notifications', $event)"
-          />
+    <section class="p-4 bg-backgroundSecondary rounded-lg">
+      <h3 class="h3 mb-4">{{ t('profile.tabs.notifications.title') }}</h3>
+      <p class="text-sm va-text-secondary mb-4">{{ t('profile.notification_options.channel_help') }}</p>
+      <VaAlert v-if="loadError" color="danger" class="mb-4">
+        {{ t('profile.notification_options.load_error') }}
+        <VaButton class="ml-2" size="small" :loading="loadingSettings" @click="loadSettings">
+          {{ t('profile.notification_options.retry') }}
+        </VaButton>
+      </VaAlert>
+      <div
+        v-if="notifications"
+        class="notification-matrix"
+        role="table"
+        :aria-label="t('profile.notification_options.matrix')"
+      >
+        <div class="notification-matrix-row notification-matrix-head" role="row">
+          <span role="columnheader">{{ t('profile.notification_options.type') }}</span>
+          <span class="notification-channel" role="columnheader">
+            <span>{{ t('profile.notification_options.email') }}</span>
+            <VaSwitch
+              :model-value="notifications.email.enabled"
+              :aria-label="t('profile.email_notifications')"
+              :disabled="loadingSettings || saving || globalStore.readOnly"
+              size="small"
+              outline
+              @update:model-value="savePreference('email', 'enabled', $event)"
+            />
+          </span>
+          <span class="notification-channel" role="columnheader">
+            <span>{{ t('profile.notification_options.phone') }}</span>
+            <VaSwitch
+              :model-value="notifications.phone.enabled"
+              :aria-label="t('profile.phone_notifications')"
+              :disabled="loadingSettings || saving || globalStore.readOnly"
+              size="small"
+              outline
+              @update:model-value="savePreference('phone', 'enabled', $event)"
+            />
+          </span>
         </div>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.email_notifications') }}</p>
+        <div v-for="section in sections" :key="section.key" class="notification-section" role="rowgroup">
+          <div class="notification-group" role="row">
+            <span role="cell">{{ t(`profile.notification_options.${section.key}`) }}</span>
+          </div>
+          <div class="pl-4 border-l-2 border-primary">
+            <div v-for="row in section.rows" :key="row" class="notification-matrix-row" role="row">
+              <span class="notification-type" role="cell">
+                <span class="font-semibold">{{ t(`profile.notification_options.${row}`) }}</span>
+                <span class="text-sm va-text-secondary">{{ t(`profile.notification_options.${row}_help`) }}</span>
+              </span>
+              <span v-for="channel in channels" :key="channel" class="notification-cell" role="cell">
+                <VaSwitch
+                  :model-value="notifications[channel][row]"
+                  :aria-label="
+                    t('profile.notification_options.switch_label', {
+                      type: t(`profile.notification_options.${row}`),
+                      channel: t(`profile.notification_options.${channel}`),
+                    })
+                  "
+                  :disabled="loadingSettings || saving || globalStore.readOnly"
+                  size="small"
+                  outline
+                  @update:model-value="savePreference(channel, row, $event)"
+                />
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Phone Notifications Section -->
-    <div class="flex flex-col p-4 space-y-4 bg-backgroundSecondary rounded-lg">
+    <section class="flex flex-col p-4 space-y-4 bg-backgroundSecondary rounded-lg">
       <h3 class="h3">{{ t('profile.phone_notifications') }}</h3>
-
+      <p class="text-sm va-text-secondary">{{ t('profile.msg.phone_notifications') }}</p>
       <div class="flex flex-col space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-regularMedium font-semibold">{{ t('profile.phone_notifications') }}</label>
-          <va-switch
-            v-model="settings.preferences.phone_notifications"
-            size="small"
-            outline
-            @click="handleLink()"
-            @update:modelValue="UpdatePref('phone_notifications', $event)"
-          />
+        <span class="text-regularMedium font-semibold">{{ t('profile.pushover.pushover') }}</span>
+        <p class="text-sm va-text-secondary">{{ t('profile.msg.pushover') }}</p>
+        <div v-if="settings.preferences.pushover_user_key" class="flex items-center space-x-2">
+          <VaIcon name="check_circle" color="success" />
+          <span class="text-sm font-semibold text-success">{{ t('profile.pushover.connected') }}</span>
         </div>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.phone_notifications') }}</p>
+        <VaButton
+          v-else-if="pushoverLink"
+          preset="secondary"
+          icon="open_in_new"
+          :href="pushoverLink"
+          target="_blank"
+          rel="noopener noreferrer"
+          :disabled="globalStore.readOnly"
+          class="self-start"
+        >
+          {{ t('profile.pushover.link') }}
+        </VaButton>
+        <div v-else>
+          <VaButton
+            preset="secondary"
+            icon="link"
+            :loading="linkLoading"
+            :disabled="globalStore.readOnly"
+            class="self-start"
+            @click="loadPushoverLink"
+          >
+            {{ t('profile.pushover.link') }}
+          </VaButton>
+        </div>
       </div>
-
-      <!-- Phone Notification Services -->
-      <template v-if="settings.preferences.phone_notifications">
-        <VaAlert class="rounded-lg p-4 m-0" color="info">
-          <template #icon>
-            <VaIcon size="24px" name="notifications_active" />
-          </template>
-          <div class="flex flex-col space-y-2">
-            <p class="text-regularLarge font-bold">{{ t('profile.phone_notifications_enabled') }}</p>
-            <p class="text-regularMedium">{{ t('profile.msg.phone_notifications_info') }}</p>
-          </div>
-        </VaAlert>
-
-        <div class="flex flex-col space-y-6 pl-4 border-l-2 border-primary">
-          <!-- Pushover Integration -->
-          <div class="flex flex-col space-y-2">
-            <label class="text-regularMedium font-semibold">{{ t('profile.pushover.pushover') }}</label>
-            <p class="text-sm va-text-secondary">{{ t('profile.msg.pushover') }}</p>
-            <div>
-              <template
-                v-if="!settings.preferences['pushover_user_key'] || !settings.preferences.pushover_user_key.length"
-              >
-                <a :href="pushover_link" target="_blank" class="va-link link text-sm">
-                  {{ t('profile.pushover.link') }}
-                </a>
-              </template>
-              <template v-else>
-                <div class="flex items-center space-x-2">
-                  <VaIcon name="check_circle" color="success" />
-                  <span class="text-sm font-semibold text-success">{{ t('profile.pushover.connected') }}</span>
-                </div>
-              </template>
-            </div>
-          </div>
-
-          <!-- Telegram Bot Integration -->
-          <div class="flex flex-col space-y-2">
-            <label class="text-regularMedium font-semibold">{{ t('profile.telegram_bot.telegram_bot') }}</label>
-            <p class="text-sm va-text-secondary">{{ t('profile.msg.telegram_bot') }}</p>
-            <div>
-              <template v-if="!settings.preferences['telegram'] || !settings.preferences['telegram']['from']">
-                <a :href="telegram_link" target="_blank" class="va-link link text-sm">
-                  {{ t('profile.telegram_bot.link') }}
-                </a>
-              </template>
-              <template v-else>
-                <div class="flex items-center space-x-2">
-                  <VaIcon name="check_circle" color="success" />
-                  <span class="text-sm font-semibold text-success">{{ t('profile.telegram_bot.connected') }}</span>
-                </div>
-              </template>
-            </div>
-          </div>
+      <div class="flex flex-col space-y-2">
+        <span class="text-regularMedium font-semibold">{{ t('profile.telegram_bot.telegram_bot') }}</span>
+        <p class="text-sm va-text-secondary">{{ t('profile.msg.telegram_bot') }}</p>
+        <div
+          v-if="settings.preferences.telegram && settings.preferences.telegram.from"
+          class="flex items-center space-x-2"
+        >
+          <VaIcon name="check_circle" color="success" />
+          <span class="text-sm font-semibold text-success">{{ t('profile.telegram_bot.connected') }}</span>
         </div>
-      </template>
-    </div>
+        <VaButton
+          v-else
+          preset="secondary"
+          icon="send"
+          href="https://t.me/pgsail_bot"
+          target="_blank"
+          rel="noopener noreferrer"
+          :disabled="globalStore.readOnly"
+          class="self-start"
+        >
+          {{ t('profile.telegram_bot.link') }}
+        </VaButton>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup>
-  // TODO update setup with lang="ts"
-  import { useI18n } from 'vue-i18n'
   import { ref, onBeforeMount } from 'vue'
+  import { useI18n } from 'vue-i18n'
   import { storeToRefs } from 'pinia'
+  import { useToast } from 'vuestic-ui'
   import { useGlobalStore } from '../../stores/global-store'
   import PostgSail from '../../services/api-client'
-  import { useToast } from 'vuestic-ui'
-  import settingsData from '../../data/settings.json'
+  import deepMerge from '../../utils/deepMerge'
 
   const { t } = useI18n()
   const { init: initToast } = useToast()
-  const GlobalStore = useGlobalStore()
-  const { settings } = storeToRefs(GlobalStore)
-  const { fetchSettings, updatePref } = GlobalStore
+  const globalStore = useGlobalStore()
+  const { settings } = storeToRefs(globalStore)
+  const notifications = ref(null)
+  const loadingSettings = ref(false)
+  const loadError = ref(false)
+  const saving = ref(false)
+  const linkLoading = ref(false)
+  const pushoverLink = ref('')
+  const channels = ['email', 'phone']
+  const fields = ['enabled', 'critical', 'navigation', 'alerts', 'friends']
+  const sections = [
+    { key: 'boat', rows: ['critical', 'navigation', 'alerts'] },
+    { key: 'boaters', rows: ['friends'] },
+  ]
 
-  onBeforeMount(async () => {
-    console.log(`onBeforeMount NotificationsTab`)
-    await fetchSettings(true)
-    console.log(`${settings.value.first} ${settings.value.last}`)
-  })
-
-  // TODO Issue getting default value as per store setup
-  const isBusy = ref(false)
-  const apiError = ref('')
-  const pushover_link = ref('')
-  const telegram_link = ref('https://t.me/pgsail_bot')
-
-  async function handleLink(event) {
-    if (
-      settings.preferences &&
-      settings.preferences['pushover_user_key'] &&
-      settings.preferences.pushover_user_key.length > 10
-    ) {
-      console.log(event)
-      return
+  async function readSettings() {
+    const response = await new PostgSail().settings()
+    const preferences = response?.settings?.preferences
+    const result = preferences?.notifications
+    if (!channels.every((channel) => fields.every((field) => typeof result?.[channel]?.[field] === 'boolean'))) {
+      throw new Error('Invalid notification settings response')
     }
+    deepMerge(settings.value, response.settings)
+    notifications.value = result
+    settings.value.preferences.notifications = result
+    return result
+  }
 
-    isBusy.value = true
-    apiError.value = null
-
-    const api = new PostgSail()
+  async function loadSettings() {
+    loadingSettings.value = true
+    loadError.value = false
     try {
-      const response = await api.pushover_link()
-      if (response && response.pushover_link && response.pushover_link.link) {
-        pushover_link.value = response.pushover_link.link
-      }
-    } catch (e) {
-      apiError.value = e
-      console.error('Error generating pushover subscription link', apiError.value)
+      await readSettings()
+    } catch (error) {
+      notifications.value = null
+      loadError.value = true
+      console.error('Error loading notification settings', error)
     } finally {
-      isBusy.value = false
+      loadingSettings.value = false
     }
   }
 
-  //const UpdatePref = async (key: string, value: any) => {
-  const UpdatePref = async (key, value) => {
-    if (!key || typeof value === 'undefined') {
-      return
+  onBeforeMount(loadSettings)
+
+  async function savePreference(channel, field, value) {
+    if (globalStore.readOnly) return
+    saving.value = true
+    try {
+      const response = await globalStore.updatePref(`notifications,${channel},${field}`, value)
+      if (response !== true) throw new Error('Failed to update notification preference')
+      let updated
+      try {
+        updated = await readSettings()
+      } catch (error) {
+        notifications.value = null
+        loadError.value = true
+        throw error
+      }
+      if (updated[channel][field] !== value) throw new Error('Notification preference was not saved')
+      initToast({ message: t('profile.notification_options.saved'), position: 'top-right', color: 'success' })
+    } catch (error) {
+      console.error('Error updating notification preference', error)
+      initToast({ message: t('profile.notification_options.save_error'), position: 'top-right', color: 'danger' })
+    } finally {
+      saving.value = false
     }
+  }
 
-    if (key === 'alerting' && typeof value === 'object') {
-      console.debug(`Updating ${key}:`, JSON.stringify(value))
-    } else if (key === 'alerting' && typeof value === 'boolean') {
-      console.debug(`Updating ${key}:`, `{"enabled": ${value}}`)
-      value = `{"enabled": ${value}}`
-    } else {
-      console.debug(`Updating ${key}:${value}`)
+  async function loadPushoverLink() {
+    if (globalStore.readOnly) return
+    linkLoading.value = true
+    try {
+      const response = await new PostgSail().pushover_link()
+      if (!response?.pushover_link?.link) throw new Error('Missing Pushover subscription link')
+      pushoverLink.value = response.pushover_link.link
+    } catch (error) {
+      console.error('Error generating Pushover subscription link', error)
+      initToast({ message: t('profile.notification_options.link_error'), position: 'top-right', color: 'danger' })
+    } finally {
+      linkLoading.value = false
     }
-
-    const response = await updatePref(key, value)
-
-    if (typeof value === 'object') {
-      value = ''
-    }
-
-    // Notify user on success or failure using va-toast.
-    initToast({
-      message: response ? `Successfully updated ${key} with ${value}` : `Error updated ${key} with ${value}`,
-      position: 'top-right',
-      color: 'primary',
-      //color: response ? 'success' : 'warning',
-    })
   }
 </script>
+
+<style scoped>
+  .notification-matrix {
+    container-type: inline-size;
+  }
+
+  .notification-matrix-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.5rem 6rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+  }
+
+  .notification-matrix-head {
+    font-weight: 600;
+    padding-left: calc(1rem + 2px);
+    overflow-wrap: anywhere;
+  }
+
+  .notification-channel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .notification-channel > span {
+    max-width: 100%;
+    white-space: nowrap;
+  }
+
+  .notification-section {
+    margin-top: 1.5rem;
+  }
+
+  .notification-group {
+    padding-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .notification-type {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .notification-cell {
+    text-align: center;
+  }
+
+  @container (max-width: 32rem) {
+    .notification-section .notification-type {
+      grid-column: 1 / -1;
+    }
+
+    .notification-section .notification-cell:nth-child(2) {
+      grid-column: 2;
+    }
+  }
+</style>

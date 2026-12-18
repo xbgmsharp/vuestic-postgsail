@@ -15,6 +15,10 @@
       type: Boolean,
       required: true,
     },
+    disabled: {
+      type: Boolean,
+      default: false,
+    },
   })
 
   defineEmits<{
@@ -87,6 +91,7 @@
           :id="parseInt(rowData.id)"
           :key="rowData.id"
           :data="parseInt(rowData.stayed_at_id)"
+          :disabled="disabled"
           @clickFromChildComponent="(code) => $emit('updateStayedAt', code, rowData.id)"
         />
       </div>

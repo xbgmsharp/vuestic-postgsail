@@ -81,12 +81,14 @@
             v-if="doShowAsCards === 1"
             :items="items"
             :loading="stays.isFetching.value"
+            :disabled="GlobalStore.readOnly"
             @updateStayedAt="updateStayedAt"
           />
           <stays-table
             v-if="doShowAsCards === 2"
             :items="items"
             :loading="stays.isFetching.value"
+            :disabled="GlobalStore.readOnly"
             @updateStayedAt="updateStayedAt"
           />
         </template>
@@ -214,7 +216,7 @@
   const { mutateAsync: updateStay } = useUpdateStay()
 
   async function updateStayedAt(stay_code, id) {
-    if (!stay_code || stay_code <= 0) return
+    if (GlobalStore.readOnly || !stay_code || stay_code <= 0) return
     try {
       await updateStay({ id: String(id), payload: { stay_code } })
     } catch (err) {

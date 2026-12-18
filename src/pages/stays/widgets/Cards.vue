@@ -15,6 +15,10 @@
       type: Boolean,
       required: true,
     },
+    disabled: {
+      type: Boolean,
+      default: false,
+    },
   })
 
   defineEmits<{
@@ -43,7 +47,7 @@
         </h4>
 
         <!-- Moorage -->
-        <div v-if="stay.moorage" class="flex items-center gap-2 text-sm">
+        <div v-if="stay.moorage" class="flex items-center gap-2">
           <span class="text-[var(--va-secondary)]">{{ t('stays.stay.moorage') }}:</span>
           <router-link
             v-if="stay.moorage_id"
@@ -57,11 +61,12 @@
 
         <!-- Stay type -->
         <div v-if="stay.stayed_at_id" class="flex items-center gap-2">
-          <span class="text-[var(--va-secondary)] text-sm">{{ t('stays.stay.stayed_at') }}:</span>
+          <span class="text-[var(--va-secondary)]">{{ t('stays.stay.stayed_at') }}:</span>
           <StayAt
             :id="parseInt(stay.id)"
             :key="stay.id"
             :data="parseInt(stay.stayed_at_id)"
+            :disabled="disabled"
             @clickFromChildComponent="(code) => $emit('updateStayedAt', code, stay.id)"
           />
         </div>

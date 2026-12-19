@@ -14,6 +14,12 @@ import { useVesselStore } from '../stores/vessel-store'
 
 const routes: Array<RouteRecordRaw> = [
   {
+    // Keycloak OAuth2/PKCE callback — register this URL as a redirect_uri in Keycloak
+    path: '/auth/callback',
+    name: 'auth-callback',
+    component: () => import('../pages/auth/callback/Callback.vue'),
+  },
+  {
     path: '/',
     name: 'auth',
     component: AuthLayout,
@@ -226,7 +232,7 @@ const routes: Array<RouteRecordRaw> = [
           {
             name: 'monitoring',
             path: 'monitoring',
-            component: () => import('../pages/monitoring/Monitoring2.vue'),
+            component: () => import('../pages/monitoring/Monitoring3.vue'),
             meta: { titleKey: 'monitoring.title', isPublic: true, type: 'public_monitoring' },
           },
           {
@@ -303,7 +309,7 @@ const routes: Array<RouteRecordRaw> = [
         name: 'journal',
         path: 'journal',
         component: () => import('../pages/logs-book/Journal.vue'),
-        meta: { titleKey: 'menu.journal' },
+        meta: { titleKey: 'menu.journal', isPublic: true, type: 'public_logs_list' },
       },
       {
         name: 'map-explorer',
@@ -402,9 +408,22 @@ router.beforeEach(async (to, from) => {
     isPublic,
   )
   const GlobalStore = useGlobalStore()
+
+  // Enforce token presence and client-side TTL (set only when keepLoggedIn=false)
+  if (isLoggedIn) {
+    const tokenExpiresAt = GlobalStore.tokenExpiresAt || 0
+    if (!GlobalStore.token || (tokenExpiresAt > 0 && Date.now() > tokenExpiresAt)) {
+      GlobalStore.logout()
+      return { name: 'login', query: { is401: 'true' } }
+    }
+  }
   const { is_public } = GlobalStore
   const VesselStore = useVesselStore()
   const { fetchVessel } = VesselStore
+
+  if (!isLoggedIn && to.path === '/signup') {
+    return true
+  }
 
   if (!isLoggedIn && to.path === '/login' && to.query.next) {
     if (
@@ -447,8 +466,16 @@ router.beforeEach(async (to, from) => {
         to.meta.type as string,
         (parseFloat(to.params?.id as string) as number) || 0,
       )
-      if (anonymous) {
+      if (anonymous === true) {
+        // Mark confirmed type immediately so nav renders the active link right away
+        GlobalStore.publicCapabilities[to.meta.type as keyof typeof GlobalStore.publicCapabilities] = true
+        // Fire background check for all public types so the full nav populates
+        GlobalStore.checkPublicCapabilities(to.params.boat as string)
         await fetchVessel()
+        return true
+      }
+      if (anonymous === null) {
+        // Public resource but password required — allow navigation; gate overlay will render
         return true
       }
       // we have a public url but with no public permission. redirect to login

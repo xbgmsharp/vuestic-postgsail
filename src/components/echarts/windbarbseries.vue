@@ -1,5 +1,5 @@
 <script setup>
-  import { ref, computed } from 'vue'
+  import { computed } from 'vue'
   import VChart, { THEME_KEY } from 'vue-echarts'
   import * as echarts from 'echarts/core'
   import { LineChart, CustomChart } from 'echarts/charts'
@@ -29,22 +29,8 @@
     },
   })
 
-  const seriesData = [
-    ['2024-07-10 10:00', 12, 45],
-    ['2024-07-10 11:00', 15, 90],
-    ['2024-07-10 12:00', 8, 180],
-    ['2024-07-10 13:00', 7, 90],
-    ['2024-07-10 14:00', 10, 170],
-    ['2024-07-10 15:00', 9, 90],
-    ['2024-07-10 16:00', 10, 160],
-    ['2024-07-10 17:00', 20, 120],
-    ['2024-07-10 18:00', 25, 230],
-  ]
-
-  // convert speed m/s → barbs (approx: 1 barb per 5 knots)
   function buildWindBarb(speed, direction, x, y, api) {
-    const knots = speed * 1.94384 // m/s → knots
-    let remaining = Math.round(knots)
+    let remaining = Math.round(speed)
 
     const rad = ((direction - 90) * Math.PI) / 180
     const cos = Math.cos(rad)
@@ -58,7 +44,7 @@
       {
         type: 'line',
         shape: { x1: x, y1: y, x2: shaftX, y2: shaftY },
-        style: { stroke: '#333', lineWidth: 2 },
+        style: { stroke: '#334155', lineWidth: 2 },
       },
     ]
 
@@ -81,7 +67,7 @@
             [px, py - 0.1],
           ],
         },
-        style: { fill: '#333' },
+        style: { fill: '#334155' },
       })
       remaining -= 50
       pos += spacing * 2
@@ -95,7 +81,7 @@
       shapes.push({
         type: 'line',
         shape: { x1: px, y1: py, x2: tx, y2: ty },
-        style: { stroke: '#333', lineWidth: 2 },
+        style: { stroke: '#334155', lineWidth: 2 },
       })
       remaining -= 10
       pos += spacing
@@ -109,71 +95,88 @@
       shapes.push({
         type: 'line',
         shape: { x1: px, y1: py, x2: tx, y2: ty },
-        style: { stroke: '#333', lineWidth: 2 },
+        style: { stroke: '#334155', lineWidth: 2 },
       })
     }
 
     return { type: 'group', children: shapes }
   }
 
-  const defaultConfig = ref({
-    tooltip: {
-      trigger: 'axis',
-      formatter: (params) => {
-        const t = params[0].value[0]
-        let html = `${dateFormatUTC(t)}<br/>`
-        params.forEach((p) => {
-          if (p.seriesType === 'line') {
-            html += `Wind speed: ${Math.round(p.value[1] * 100) / 100} knots<br/>`
-          } else if (p.seriesType === 'custom') {
-            html += `Wind direction: ${Math.round(p.value[1])}° ${utils.deriveWindDir(p.value[1])}<br/>`
-          }
-        })
-        return html
-      },
-    },
-    legend: {
-      data: [
-        { name: 'Wind Speed', icon: 'circle' },
-        { name: 'Wind Direction', icon: 'path://M0,0 L10,-5 L10,5 Z' }, // small arrow symbol
-      ],
-      //top: 20,
-    },
-    //grid: { left: 15, right: 15, top: 60, bottom: 40 },
-    xAxis: { type: 'time' },
-    yAxis: { axisLabel: { show: false } },
-    series: [
-      {
-        type: 'line',
-        name: 'Wind Speed',
-        smooth: true,
-        areaStyle: { opacity: 0.3 },
-        data: props.series.map((d) => [new Date(d[0]).getTime(), d[2]]),
-      },
-      {
-        type: 'custom',
-        name: 'Wind Direction',
-        renderItem: (params, api) => {
-          const xValue = api.value(0)
-          const dir = api.value(1)
-          const speed = api.value(2)
-          const coord = api.coord([xValue, speed]) // align with line value
-          return buildWindBarb(speed, dir, coord[0], coord[1], api)
-        },
-        encode: { x: 0, y: 2, tooltip: [1, 2] },
-        data: props.series
-          .map((d, i) => {
-            // only keep 1 barb every N points
-            const step = Math.ceil(props.series.length / 50) // ~50 barbs max
-            return i % step === 0 ? [new Date(d[0]).getTime(), d[1], d[2]] : null
-          })
-          .filter(Boolean),
-      },
-    ],
-  })
-
   const chartOptions = computed(() => {
-    return defaultConfig.value
+    const points = props.series
+      .map((item) => ({
+        time: new Date(item[0]).getTime(),
+        direction: Number(item[1]),
+        speed: Number(item[2]),
+      }))
+      .filter((item) => Number.isFinite(item.time) && Number.isFinite(item.direction) && Number.isFinite(item.speed))
+      .sort((a, b) => a.time - b.time)
+
+    const step = Math.max(1, Math.ceil(points.length / 40))
+    return {
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'line' },
+        formatter: (params) => {
+          const time = params?.[0]?.value?.[0]
+          let html = `<strong>${dateFormatUTC(time)}</strong><br/>`
+          params.forEach((item) => {
+            if (item.seriesType === 'line') {
+              html += `<span style="display:inline-block;margin-right:6px;border-radius:50%;width:8px;height:8px;background:${
+                item.color
+              };"></span>Wind Speed: ${Number(item.value[1]).toFixed(1)} kn<br/>`
+            }
+            if (item.seriesType === 'custom') {
+              const direction = Number(item.value[1])
+              html += `Wind Direction: ${Math.round(direction)}° ${utils.deriveWindDir(direction)}<br/>`
+            }
+          })
+          return html
+        },
+      },
+      legend: {
+        data: ['Wind Speed', 'Wind Direction'],
+        top: 8,
+      },
+      grid: { left: 36, right: 18, top: 48, bottom: 32 },
+      xAxis: {
+        type: 'time',
+        axisLabel: { hideOverlap: true },
+        axisLine: { lineStyle: { opacity: 0.35 } },
+      },
+      yAxis: {
+        type: 'value',
+        min: 0,
+        splitLine: { lineStyle: { opacity: 0.18 } },
+      },
+      series: [
+        {
+          type: 'line',
+          name: 'Wind Speed',
+          smooth: 0.25,
+          symbol: 'none',
+          sampling: 'lttb',
+          lineStyle: { width: 2, color: '#e67e22' },
+          areaStyle: { color: '#e67e22', opacity: 0.12 },
+          data: points.map((item) => [item.time, item.speed]),
+        },
+        {
+          type: 'custom',
+          name: 'Wind Direction',
+          renderItem: (_params, api) => {
+            const xValue = api.value(0)
+            const dir = api.value(1)
+            const speed = api.value(2)
+            const coord = api.coord([xValue, speed])
+            return buildWindBarb(speed, dir, coord[0], coord[1], api)
+          },
+          encode: { x: 0, y: 2, tooltip: [1, 2] },
+          data: points
+            .map((item, index) => (index % step === 0 ? [item.time, item.direction, item.speed] : null))
+            .filter(Boolean),
+        },
+      ],
+    }
   })
   const themeOption = computed(() => {
     return props.theme || THEME_KEY.LIGHT
@@ -181,13 +184,15 @@
 </script>
 
 <template>
-  <div>
-    <v-chart id="echarts" :option="chartOptions" :theme="themeOption" autoresize />
+  <div class="performance-chart">
+    <v-chart :option="chartOptions" :theme="themeOption" autoresize />
   </div>
 </template>
 
 <style lang="scss">
-  #echarts {
-    height: 400px;
+  .performance-chart {
+    width: 100%;
+    min-width: 0;
+    height: 320px;
   }
 </style>

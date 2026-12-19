@@ -6,7 +6,6 @@
   import { TooltipComponent, GridComponent, VisualMapComponent } from 'echarts/components'
   import { CanvasRenderer } from 'echarts/renderers'
   import { useI18n } from 'vue-i18n'
-
   const { t } = useI18n()
 
   use([TooltipComponent, GridComponent, VisualMapComponent, HeatmapChart, CanvasRenderer])
@@ -63,9 +62,16 @@
         return `${dayName}, ${monthName}: ${value}`
       },
     },
+    // An empty grid falls back to ECharts 6 defaults (left 15%, right 10%, top 65px,
+    // bottom 80px), which left the heatmap at ~half of its box. Fill the box instead;
+    // outerBoundsMode 'same' (ECharts 6 replacement for containLabel) keeps the
+    // day/month labels inside these 8px insets.
     grid: {
-      //height: '80%',
-      //top: '10%',
+      left: 8,
+      right: 8,
+      top: 8,
+      bottom: 8,
+      outerBoundsMode: 'same',
     },
     xAxis: {
       type: 'category',

@@ -63,48 +63,49 @@
     //console.log('polarComputed', props.polardata)
     return props.polardata || null
   })
+  const hasSpeedData = computed(() => speedComputed.value.length > 0)
+  const hasWindData = computed(() => twdComputed.value.length > 0)
+  const hasPolarData = computed(() => typeof polarComputed.value === 'string' && polarComputed.value.trim().length > 0)
 </script>
 
 <template>
-  <div>
-    <template v-if="speeddata && winddata && speedComputed">
-      <va-card v-if="winddata && speeddata">
-        <va-card-title>Wind Speed / Boat Speed</va-card-title>
-        <va-card-content>
-          <speedChart :series="speedComputed" />
-        </va-card-content>
-      </va-card>
-    </template>
-    <template v-else>
-      <div class="p-4 text-center text-gray-500">No Wind Speed / Boat Speed data available.</div>
-    </template>
-  </div>
-  <div>
-    <template v-if="winddata && twddata && twdComputed">
-      <va-card v-if="winddata && twddata">
-        <va-card-title>Wind Speed / Direction</va-card-title>
-        <va-card-content>
-          <windChart :series="twdComputed" />
-        </va-card-content>
-      </va-card>
-    </template>
-    <template v-else>
-      <div class="p-4 text-center text-gray-500">No Wind Speed / Direction data available.</div>
-    </template>
-  </div>
-  <div>
-    <template v-if="polardata && polarComputed">
-      <va-card v-if="polardata">
-        <va-card-title>Polar</va-card-title>
-        <va-card-content>
-          <polarChart :polarcsv="polarComputed" />
-        </va-card-content>
-      </va-card>
-    </template>
-    <template v-else>
-      <div class="p-4 text-center text-gray-500">No polar data available.</div>
-    </template>
+  <div class="performance-sidebar">
+    <va-card v-if="hasSpeedData" class="performance-card">
+      <va-card-title>Boat and wind speed</va-card-title>
+      <va-card-content class="!p-2">
+        <speedChart :series="speedComputed" />
+      </va-card-content>
+    </va-card>
+    <div v-else class="p-4 text-center text-gray-500">No boat and wind speed data available.</div>
+    <va-card v-if="hasWindData" class="performance-card">
+      <va-card-title>Wind speed and direction</va-card-title>
+      <va-card-content class="!p-2">
+        <windChart :series="twdComputed" />
+      </va-card-content>
+    </va-card>
+    <div v-else class="p-4 text-center text-gray-500">No wind speed and direction data available.</div>
+    <va-card v-if="hasPolarData" class="performance-card">
+      <va-card-title>Sailing polar</va-card-title>
+      <va-card-content class="!p-2">
+        <polarChart :polarcsv="polarComputed" />
+      </va-card-content>
+    </va-card>
+    <div v-else class="p-4 text-center text-gray-500">No polar data available.</div>
   </div>
 </template>
 
-<style></style>
+<style scoped>
+  .performance-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: calc(100% + 2rem);
+    margin-inline: -1rem;
+    min-width: 0;
+  }
+
+  .performance-card {
+    width: 100%;
+    min-width: 0;
+  }
+</style>

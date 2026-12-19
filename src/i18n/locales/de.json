@@ -38,7 +38,10 @@
       "otp": "Bestätigungscode ist erforderlich",
       "otp_invalid": "Wir können deinen Code nicht finden",
       "reset": "Ungültige Eingabe"
-    }
+    },
+    "or": "oder",
+    "sign_in_with": "Anmelden mit {provider}",
+    "signup_redirect_hint": "Sie werden zu unserem Identitätsanbieter weitergeleitet, um Ihr Konto zu erstellen."
   },
   "menu": {
     "dashboard": "Dashboard",
@@ -529,11 +532,49 @@
     "social_links": "Social Links",
     "public_profile_enabled": "öffentliches Profil aktiviert",
     "phone_notifications_enabled": "Mobiltelefon-Benachrichtigungen aktiv",
+    "notification_options": {
+      "safety": "Benachrichtigungen sind eine Hilfe, kein Sicherheitssystem: Sie können verspätet oder gar nicht ankommen.",
+      "help": "Wähle, ob du Benachrichtigungen per E-Mail, auf dem Telefon oder über beide Kanäle erhalten möchtest.",
+      "channel_help": "Die oberen Schalter aktivieren die einzelnen Kanäle. Die Einstellungen für einzelne Kategorien bleiben beim Abschalten eines Kanals erhalten.",
+      "matrix": "Benachrichtigungstypen und Kanäle",
+      "type": "Benachrichtigungstyp",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "switch_label": "{type}-Benachrichtigungen per {channel}",
+      "retry": "Erneut versuchen",
+      "boat": "Über dein Boot",
+      "critical": "Kritisch",
+      "critical_help": "Wenn dein Boot online oder offline geht.",
+      "navigation": "Navigation",
+      "navigation_help": "Logbucheinträge, Aufenthalte und Zusammenfassungen.",
+      "alerts": "Überwachungsalarme",
+      "alerts_help": "Überwachung von Schwellenwerten und Alarmen.",
+      "boaters": "Von anderen Bootsfahrern",
+      "friends": "Freunde",
+      "friends_help": "Follower und Boote, denen du folgst.",
+      "saved": "Benachrichtigungseinstellung aktualisiert.",
+      "save_error": "Die Benachrichtigungseinstellung konnte nicht aktualisiert werden.",
+      "load_error": "Die Benachrichtigungseinstellungen konnten nicht geladen werden.",
+      "link_error": "Der Pushover-Anmeldelink konnte nicht erstellt werden."
+    },
     "windy_station": "Windy Station",
     "mcp_integration": "KI Agenten MCP",
     "password_protected": "Passwort geschützt",
     "set_password": "Passwort setzen",
+    "access": "Zugang",
+    "access_password": "Zugangskennwort erforderlich",
+    "remove_password": "Entfernen",
     "delete_account": "Account löschen",
+    "security": "Sicherheit",
+    "passkey": "Passkey",
+    "setup_passkey": "Passkey einrichten",
+    "two_factor_auth": "Zwei-Faktor-Authentifizierung",
+    "setup_2fa": "2FA einrichten",
+    "linked_accounts": "Verknüpfte Konten",
+    "device_activity": "Geräteaktivität",
+    "signing_in": "Anmeldemethoden",
+    "manage": "Verwalten",
+    "view": "Anzeigen",
     "alerting_enabled": "Alarmierung aktiviert",
     "public_profile": "Öffentliches Profil",
     "public_name": "Name",
@@ -619,7 +660,13 @@
       "pushover": "Pushover ist ein Dienst der es erlaubt Real-Time Benachrichtungen auf deinem Mobil Telefon oder auf dem Rechner zu erhalten. Die Verknüpfung deines Pushover Kontos ermöglicht das unverzögerte Empfangen von Alarmen über wichtigen Ereignisse und Bedingungen deines Bootes um zeitnah Maßnahmen zu ergreifen.deines Bootes um proaktive die Boots Performance und Sicherheit zu managen.",
       "telegram_bot": "Telegram ist ein Massaging Dienst der den Empfang von Real-Time Benachrichtungen auf deinem Mobil Telefon oder auf dem Rechner ermöglicht. Die Verknüpfung deines Pushover Kontos ermöglicht das unverzögerte Empfangen von Alarmen über wichtigen Ereignisse und Bedingungen deines Bootes um zeitnah Maßnahmen zu ergreifen.",
       "sponsor_thank_you": "Danke für das sponsern von PostgSail! Deine Unterstüztung hilft uns mit der Entwicklung und Verbesserung der Platform und sie für Segler rund um die Welt zu verbessern. Wie schätzen wirklich deinen Betrag für die Segler Community!",
+      "passkey": "Passkey registrieren für schnelle, passwortlose Anmeldung.",
+      "two_factor_auth": "Füge eine Einmalpasswort-App (TOTP) als zweiten Faktor bei der Anmeldung hinzu.",
+      "linked_accounts": "Verknüpfe dein GitHub- oder Google-Konto für schnelle Anmeldung ohne Passwort.",
+      "device_activity": "Überprüfe die Geräte und Sitzungen, die derzeit bei deinem Konto angemeldet sind.",
+      "signing_in": "Verwalte deine Passwörter, Passkeys und andere Anmeldemethoden.",
       "password_protected": "Wenn aktiviert, musst Du dein Passwort eingeben um Zugriff auf Deine öffentlichen Daten zu erhalten. Dies fügt einen extra Layer an Sicherheit honzu um dien Persöhnlichen Informationen zu schützen.",
+      "access_password": "Nicht dein Kontopasswort. Besucher geben es einmal ein, um die obigen Seiten zu öffnen.",
       "min_notification_interval": "Min Benachrichtigungs Interval (h)",
       "high_wind_speed_threshold": "Windgeschwindigkeits (kn)",
       "low_outdoor_temperature_threshold": "Minimum Aussentemperatur (°C)",
@@ -1032,6 +1079,14 @@
       "waning_gibbous": "Abnehmender Dreiviertelmond",
       "last_quarter": "Abnehmender Halbmond",
       "waning_crescent": "Abnehmende Sichel"
+    }
+  },
+  "public": {
+    "gate": {
+      "title": "Passwortgeschützter Inhalt",
+      "description": "Dieser Inhalt ist passwortgeschützt. Bitte geben Sie das Passwort ein, um fortzufahren.",
+      "submit": "Zugriff",
+      "wrong_password": "Falsches Passwort. Bitte versuchen Sie es erneut."
     }
   }
 }

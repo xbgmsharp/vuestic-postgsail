@@ -38,7 +38,10 @@
       "otp": "Código de verificação é requerido",
       "otp_invalid": "Não conseguimos encontrar seu código de verificação, por favor tente novamente",
       "reset": "Entrada inválida"
-    }
+    },
+    "or": "ou",
+    "sign_in_with": "Entrar com {provider}",
+    "signup_redirect_hint": "Você será redirecionado para nosso provedor de identidade para criar sua conta."
   },
   "menu": {
     "dashboard": "Dashboard",
@@ -523,17 +526,55 @@
       "dark": "Dark",
       "auto": "Auto"
     },
-    "general_preferences": "General Preferences",
+    "general_preferences": "Preferências gerais",
     "information": "Information",
     "member_since": "Member since",
     "social_links": "Social Links",
     "public_profile_enabled": "Public Profile Enabled",
     "phone_notifications_enabled": "Phone Notifications Enabled",
+    "notification_options": {
+      "safety": "Os alertas são uma ajuda, não um sistema de segurança: podem chegar atrasados ou não chegar.",
+      "help": "Escolha receber notificações por e-mail, no telefone ou em ambos.",
+      "channel_help": "Os controles superiores ativam cada canal. As opções individuais são mantidas quando um canal é desativado.",
+      "matrix": "Tipos e canais de notificação",
+      "type": "Tipo de notificação",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "switch_label": "Notificações de {type} por {channel}",
+      "retry": "Tentar novamente",
+      "boat": "Sobre seu barco",
+      "critical": "Críticas",
+      "critical_help": "Quando seu barco fica online ou offline.",
+      "navigation": "Navegação",
+      "navigation_help": "Registros do diário de bordo, estadias e resumos.",
+      "alerts": "Alertas de monitoramento",
+      "alerts_help": "Limites de monitoramento e alarmes.",
+      "boaters": "De outros navegadores",
+      "friends": "Amigos",
+      "friends_help": "Seguidores e barcos que você acompanha.",
+      "saved": "Preferência de notificação atualizada.",
+      "save_error": "Não foi possível atualizar a preferência de notificação.",
+      "load_error": "Não foi possível carregar as configurações de notificação.",
+      "link_error": "Não foi possível gerar o link de inscrição no Pushover."
+    },
     "windy_station": "Windy Station",
     "mcp_integration": "AI agents MCP",
     "password_protected": "Password Protected",
     "set_password": "Set Password",
+    "access": "Acesso",
+    "access_password": "Exigir senha de acesso",
+    "remove_password": "Remover",
     "delete_account": "Delete Account",
+    "security": "Segurança",
+    "passkey": "Chave de acesso",
+    "setup_passkey": "Configurar uma chave de acesso",
+    "two_factor_auth": "Autenticação de dois fatores",
+    "setup_2fa": "Configurar 2FA",
+    "linked_accounts": "Contas vinculadas",
+    "device_activity": "Atividade de dispositivos",
+    "signing_in": "Formas de acesso",
+    "manage": "Gerenciar",
+    "view": "Visualizar",
     "alerting_enabled": "Alerting Enabled",
     "public_profile": "Public Profile",
     "public_name": "Name",
@@ -571,8 +612,8 @@
     },
     "preferred_homepage": "Preferred Homepage",
     "use_imperial_units": "Use Imperial Units",
-    "email_notifications": "E-mail Notifications",
-    "phone_notifications": "Phone Notifications",
+    "email_notifications": "Notificações por e-mail",
+    "phone_notifications": "Notificações no telefone",
     "position_reporting": "Position Reporting",
     "position_reporting_enabled": "Position Reporting Enabled",
     "position_reporting_interval": "Reporting Interval (minutes)",
@@ -589,13 +630,13 @@
     "low_battery_voltage_threshold": "Battery Voltage (V)",
     "pushover": {
       "pushover": "Pushover",
-      "link": "Link Your Pushover Account to Enable",
-      "connected": "Your user is connected to Pushover."
+      "link": "Vincule sua conta Pushover para ativar",
+      "connected": "Sua conta está conectada ao Pushover."
     },
     "telegram_bot": {
-      "telegram_bot": "Telegram Bot",
-      "link": "Add PostgSail bot to a group or direct chat.",
-      "connected": "Your user is connected to {'@'}postgsail_bot."
+      "telegram_bot": "Bot do Telegram",
+      "link": "Adicione o bot PostgSail a um grupo ou conversa direta.",
+      "connected": "Sua conta está conectada a {'@'}postgsail_bot."
     },
     "success": "Successfully updated {key} with {value}",
     "failure": "Error updating {key} with {value}",
@@ -607,7 +648,7 @@
       "use_imperial_units": "When enabled, your statistics and monitoring will be displayed using imperial units (e.g. °F, ft, kts) instead of metric units (e.g. °C, m, km/h).",
       "language": "Choose your preferred language for the PostgSail interface.",
       "email_notifications": "E-mail Notifications allow you to receive updates and alerts about your boat's activities, logs, and monitoring data directly to your inbox. You stay informed about important events related to your vessel.",
-      "phone_notifications": "Enabling phone notifications allows you to receive real-time alerts about important events and conditions related to your boat. This feature helps you stay informed and take timely action to ensure the safety and performance of your vessel.",
+      "phone_notifications": "Ative as notificações no telefone para receber alertas sobre eventos e condições relacionados ao seu barco.",
       "public_profile_info": "Enabling your public profile allows you to share your sailing adventures and boat information with the world. You can choose to make specific details like your logs, stats, timelapse, and monitoring data publicly accessible. This way, you can connect with other sailors, share your experiences, and even inspire others with your journeys on the water.",
       "phone_notifications_info": "Enabling phone notifications allows you to receive real-time alerts about important events and conditions related to your boat. This feature helps you stay informed and take timely action to ensure the safety and performance of your vessel.",
       "position_reporting": "When enabled, sends position reports via email and notifications every N minutes while the vessel is underway.",
@@ -616,10 +657,16 @@
       "alerting": "Alerting allows you to set up custom thresholds for various parameters such as wind speed, temperature, pressure, battery charge, and more. When any of these parameters exceed the defined thresholds, you will receive notifications on your phone or via email, helping you stay proactive in managing your boat's performance and safety.",
       "alerting_enabled": "Alerting is enabled. You will receive notifications when any of your defined thresholds are exceeded.",
       "alerting_info": "Alerting allows you to set up custom thresholds for various parameters such as wind speed, temperature, pressure, battery charge, and more. When any of these parameters exceed the defined thresholds, you will receive notifications on your phone or via email, helping you stay proactive in managing your boat's performance and safety.",
-      "pushover": "Pushover is a service that allows you to receive real-time notifications on your phone or desktop. By linking your Pushover account, you can get instant alerts about important events and conditions related to your boat, helping you stay informed and take timely action.",
-      "telegram_bot": "Telegram is a messaging app that allows you to receive real-time notifications on your phone or desktop. By connecting your Telegram account to PostgSail, you can get instant alerts about important events and conditions related to your boat, helping you stay informed and take timely action.",
+      "pushover": "O Pushover permite receber notificações no telefone ou computador. Vincule sua conta para receber alertas sobre seu barco.",
+      "telegram_bot": "O Telegram é um aplicativo de mensagens que permite receber notificações no telefone ou computador. Conecte sua conta ao PostgSail para receber alertas sobre seu barco.",
       "sponsor_thank_you": "Thank you for sponsoring PostgSail! Your support helps us continue to develop and improve the platform, making it even better for sailors around the world. We truly appreciate your contribution to your sailing community!",
+      "passkey": "Registre uma chave de acesso para autenticação rápida e sem senha.",
+      "two_factor_auth": "Adicione um app de senha única (TOTP) como segundo fator na autenticação.",
+      "linked_accounts": "Vincule sua conta do GitHub ou Google para entrar sem senha.",
+      "device_activity": "Veja os dispositivos e sessões atualmente conectados à sua conta.",
+      "signing_in": "Gerencie suas senhas, chaves de acesso e outros métodos de entrada.",
       "password_protected": "When enabled, you will be required to enter your password to access your public data. This adds an extra layer of security to protect your personal information.",
+      "access_password": "Não é sua senha de conta. Os visitantes a inserem uma vez para acessar as páginas acima.",
       "min_notification_interval": "Min Notification Interval (h)",
       "high_wind_speed_threshold": "Wind Speed (kts)",
       "low_outdoor_temperature_threshold": "Minimum Outdoor Temperature (C)",
@@ -1031,6 +1078,14 @@
       "waning_gibbous": "Waning Gibbous",
       "last_quarter": "Last Quarter",
       "waning_crescent": "Waning Crescent"
+    }
+  },
+  "public": {
+    "gate": {
+      "title": "Conteúdo protegido por senha",
+      "description": "Este conteúdo está protegido por senha. Por favor, insira a senha para continuar.",
+      "submit": "Acessar",
+      "wrong_password": "Senha incorreta. Por favor, tente novamente."
     }
   }
 }

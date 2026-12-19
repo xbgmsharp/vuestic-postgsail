@@ -38,7 +38,10 @@
       "otp": "Introduce el código OTP de validación",
       "otp_invalid": "Código OTP erróneo",
       "reset": "Resetear"
-    }
+    },
+    "or": "o",
+    "sign_in_with": "Iniciar sesión con {provider}",
+    "signup_redirect_hint": "Serás redirigido a nuestro proveedor de identidad para crear tu cuenta."
   },
   "menu": {
     "dashboard": "Panel de control",
@@ -529,11 +532,49 @@
     "social_links": "Enlaces sociales",
     "public_profile_enabled": "Perfil público activado",
     "phone_notifications_enabled": "Notificaciones por teléfono activadas",
+    "notification_options": {
+      "safety": "Las alertas son una ayuda, no un sistema de seguridad: pueden llegar tarde o no llegar.",
+      "help": "Elige si quieres recibir notificaciones por correo electrónico, teléfono o ambos.",
+      "channel_help": "Los interruptores superiores activan cada canal. Las opciones individuales se conservan al desactivar un canal.",
+      "matrix": "Tipos y canales de notificación",
+      "type": "Tipo de notificación",
+      "email": "E-mail",
+      "phone": "Teléfono",
+      "switch_label": "Notificaciones de {type} por {channel}",
+      "retry": "Reintentar",
+      "boat": "Sobre tu embarcación",
+      "critical": "Críticas",
+      "critical_help": "Cuando tu embarcación se conecta o desconecta.",
+      "navigation": "Navegación",
+      "navigation_help": "Entradas del cuaderno de bitácora, estancias y resúmenes.",
+      "alerts": "Alertas de monitorización",
+      "alerts_help": "Umbrales de monitorización y alarmas.",
+      "boaters": "De otros navegantes",
+      "friends": "Amigos",
+      "friends_help": "Seguidores y embarcaciones que sigues.",
+      "saved": "Preferencia de notificación actualizada.",
+      "save_error": "No se pudo actualizar la preferencia de notificación.",
+      "load_error": "No se pudo cargar la configuración de notificaciones.",
+      "link_error": "No se pudo generar el enlace de suscripción a Pushover."
+    },
     "windy_station": "Estación Windy",
     "mcp_integration": "Agentes IA MCP",
     "password_protected": "Protegido por contraseña",
     "set_password": "Escribe una contraseña",
+    "access": "Acceso",
+    "access_password": "Requerir contraseña de acceso",
+    "remove_password": "Eliminar",
     "delete_account": "Borrar cuenta",
+    "security": "Seguridad",
+    "passkey": "Clave de acceso",
+    "setup_passkey": "Configurar una clave de acceso",
+    "two_factor_auth": "Autenticación de dos factores",
+    "setup_2fa": "Configurar 2FA",
+    "linked_accounts": "Cuentas vinculadas",
+    "device_activity": "Actividad de dispositivos",
+    "signing_in": "Métodos de inicio de sesión",
+    "manage": "Gestionar",
+    "view": "Ver",
     "alerting_enabled": "Alertas activadas",
     "public_profile": "Perfil público",
     "public_logs": "Detalles de registro público",
@@ -619,7 +660,13 @@
       "pushover": "Pushover es un servicio que permite recibir notificaciones en tiempo real en tu teléfono o escritorio. Al vincular tu cuenta de Pushover podrás recibir alertas instantáneas sobre eventos y condiciones importantes relacionadas con tu embarcación.",
       "telegram_bot": "Telegram es una aplicación de mensajería que permite recibir notificaciones en tiempo real en tu teléfono o escritorio. Al conectar tu cuenta de Telegram con PostgSail podrás recibir alertas instantáneas sobre eventos y condiciones importantes relacionadas con tu embarcación.",
       "sponsor_thank_you": "¡Gracias por patrocinar PostgSail! Tu apoyo nos ayuda a seguir desarrollando y mejorando la plataforma para navegantes de todo el mundo. Agradecemos sinceramente tu contribución a la comunidad náutica.",
+      "passkey": "Registra una clave de acceso para iniciar sesión de forma rápida y sin contraseña.",
+      "two_factor_auth": "Añade una app de contraseña de un solo uso (TOTP) como segundo factor al iniciar sesión.",
+      "linked_accounts": "Vincula tu cuenta de GitHub o Google para iniciar sesión sin contraseña.",
+      "device_activity": "Revisa los dispositivos y sesiones actualmente conectados a tu cuenta.",
+      "signing_in": "Gestiona tus contraseñas, claves de acceso y otros métodos de inicio de sesión.",
       "password_protected": "Si se activa, tendrás que introducir tu contraseña para acceder a tus datos públicos. Esto añade una capa adicional de seguridad para proteger tu información personal.",
+      "access_password": "No es tu contraseña de cuenta. Los visitantes la introducen una vez para abrir las páginas anteriores.",
       "min_notification_interval": "Intervalo mínimo entre notificaciones (h)",
       "high_wind_speed_threshold": "Velocidad del viento (kts)",
       "low_outdoor_temperature_threshold": "Temperatura exterior mínima (°C)",
@@ -1023,6 +1070,14 @@
       "waning_gibbous": "Gibosa menguante",
       "last_quarter": "Cuarto menguante",
       "waning_crescent": "Luna menguante"
+    }
+  },
+  "public": {
+    "gate": {
+      "title": "Contenido protegido",
+      "description": "Este contenido está protegido con contraseña. Por favor, introduzca la contraseña para continuar.",
+      "submit": "Acceder",
+      "wrong_password": "Contraseña incorrecta. Por favor, inténtelo de nuevo."
     }
   }
 }

@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 dark:text-white">
+  <div class="boat-details p-4">
     <va-card class="shadow-lg rounded-lg">
       <va-card-content class="mb-4">
         <!-- Map -->
@@ -8,8 +8,8 @@
         </template>
       </va-card-content>
     </va-card>
-    <va-card class="p-4 dark:text-white">
-      <va-card-title class="text-xl font-bold dark:text-white">
+    <va-card class="p-4">
+      <va-card-title class="text-xl font-bold">
         {{ $t('boats.details.title') }}
       </va-card-title>
       <va-card-content>
@@ -19,19 +19,22 @@
 
         <va-inner-loading :loading="isBusy">
           <!-- Signalk Message -->
-          <div class="mb-4 text-center text-gray-700 dark:text-gray-300 text-base font-medium">
+          <div class="mb-4 text-center text-base font-medium">
             {{ $t('boats.boat.signalk') }}
           </div>
 
           <!-- Details Grid -->
           <template v-if="item">
-            <dl class="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-4 text-md md:text-base">
+            <dl
+              class="boat-details-grid grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-4 text-md md:text-base"
+              :style="{ '--boat-details-hover': getHoverColor(getColor('primary')) }"
+            >
               <!-- Name: differs → sync button, missing → SignalK note -->
-              <div class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                <dt class="font-semibold text-gray-900 dark:text-white">
+              <div class="p-3 rounded transition">
+                <dt class="font-semibold">
                   {{ $t('boats.boat.name') }}
                 </dt>
-                <dd class="text-gray-800 dark:text-white flex items-center gap-2 flex-wrap">
+                <dd class="flex items-center gap-2 flex-wrap">
                   <span>{{ item.name || '-' }}</span>
 
                   <template v-if="item.name_differs">
@@ -52,19 +55,19 @@
                     class="w-full mt-1 text-sm"
                   >
                     {{ $t('boats.boat.signalk_registered_prefix') }}
-                    <code class="px-1 rounded bg-gray-200 dark:bg-gray-700">{{ item.registered_name }}</code>
+                    <code class="px-1 rounded">{{ item.registered_name }}</code>
                     — {{ $t('boats.boat.signalk_set_prefix') }}
-                    <code class="px-1 rounded bg-gray-200 dark:bg-gray-700">self.name</code>
+                    <code class="px-1 rounded">self.name</code>
                   </va-alert>
                 </dd>
               </div>
 
               <!-- MMSI: differs → sync button, missing → SignalK note -->
-              <div class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                <dt class="font-semibold text-gray-900 dark:text-white">
+              <div class="p-3 rounded transition">
+                <dt class="font-semibold">
                   {{ $t('boats.boat.mmsi') }}
                 </dt>
-                <dd class="text-gray-800 dark:text-white flex items-center gap-2 flex-wrap">
+                <dd class="flex items-center gap-2 flex-wrap">
                   <span>{{ item.mmsi || '-' }}</span>
 
                   <template v-if="item.mmsi_differs">
@@ -85,35 +88,30 @@
                     class="w-full mt-1 text-sm"
                   >
                     {{ $t('boats.boat.signalk_registered_prefix') }}
-                    <code class="px-1 rounded bg-gray-200 dark:bg-gray-700">{{ item.registered_mmsi }}</code>
+                    <code class="px-1 rounded">{{ item.registered_mmsi }}</code>
                     — {{ $t('boats.boat.signalk_set_prefix') }}
-                    <code class="px-1 rounded bg-gray-200 dark:bg-gray-700">self.mmsi</code>
+                    <code class="px-1 rounded">self.mmsi</code>
                   </va-alert>
                 </dd>
               </div>
 
               <!-- Generic optional metadata fields: missing → soft inline hint pointing to SignalK AND specs lookup -->
               <template v-for="(label, key) in boatFields" :key="key">
-                <div class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                  <dt class="font-semibold text-gray-900 dark:text-white">
+                <div class="p-3 rounded transition">
+                  <dt class="font-semibold">
                     {{ $t(label) }}
                   </dt>
-                  <dd class="text-gray-800 dark:text-white">
+                  <dd>
                     <template v-if="item[key] !== null && item[key] !== undefined && item[key] !== ''">
                       {{ item[key] }}
                     </template>
                     <template v-else-if="signalkPaths[key]">
-                      <span class="text-gray-500 dark:text-gray-400 text-sm italic flex items-center gap-1 flex-wrap">
+                      <span class="text-sm italic flex items-center gap-1 flex-wrap">
                         <va-icon name="fa-info-circle" size="small" class="not-italic" />
                         {{ $t('boats.boat.signalk_missing_generic', { field: $t(label) }) }}
-                        <code class="px-1 rounded bg-gray-200 dark:bg-gray-700 not-italic">{{
-                          signalkPaths[key]
-                        }}</code>
+                        <code class="px-1 rounded not-italic">{{ signalkPaths[key] }}</code>
                         <span class="not-italic">{{ $t('boats.boat.or') }}</span>
-                        <router-link
-                          :to="{ name: 'boat-specifications' }"
-                          class="text-blue-600 hover:underline dark:text-blue-400 not-italic"
-                        >
+                        <router-link :to="{ name: 'boat-specifications' }" class="boat-details-link not-italic">
                           {{ $t('boats.boat.lookup_specs') }}
                         </router-link>
                       </span>
@@ -124,22 +122,22 @@
               </template>
 
               <!-- Country with flag -->
-              <div class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                <dt class="font-semibold text-gray-800 dark:text-white">
+              <div class="p-3 rounded transition">
+                <dt class="font-semibold">
                   {{ $t('boats.boat.country') }}
                 </dt>
-                <dd class="text-gray-700 dark:text-white flex items-center gap-2">
+                <dd class="flex items-center gap-2">
                   <span>{{ item.country || '-' }}</span>
                   <va-icon v-if="item.flag" :name="getFlagIcon(item.flag.toLocaleLowerCase(), 'small')" />
                 </dd>
               </div>
 
               <!-- Plugin Version with chip -->
-              <div v-if="item.plugin_version" class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                <dt class="font-semibold text-gray-800 dark:text-white">
+              <div v-if="item.plugin_version" class="p-3 rounded transition">
+                <dt class="font-semibold">
                   {{ $t('boats.boat.plugin_version') }}
                 </dt>
-                <dd class="text-gray-800 dark:text-white">
+                <dd>
                   <a href="https://www.npmjs.com/package/signalk-postgsail" target="_blank">
                     <va-chip :color="item.plugin_version >= '0.4.1' ? 'success' : 'warning'" class="cursor-pointer">
                       {{ item.plugin_version }}
@@ -149,13 +147,13 @@
               </div>
 
               <!-- VesselFinder & MarineVesselTraffic -->
-              <div v-if="item.mmsi" class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                <dt class="font-semibold text-gray-800 dark:text-white">VesselFinder & MarineVesselTraffic</dt>
-                <dd class="text-gray-800 dark:text-white">
+              <div v-if="item.mmsi" class="p-3 rounded transition">
+                <dt class="font-semibold">VesselFinder & MarineVesselTraffic</dt>
+                <dd>
                   <a
                     :href="`https://www.vesselfinder.com/vessels?name=${item.mmsi}`"
                     target="_blank"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
+                    class="boat-details-link"
                   >
                     VesselFinder
                     <va-icon name="fa-external-link" size="small" />
@@ -164,7 +162,7 @@
                   <a
                     :href="`https://www.marinevesseltraffic.com/2013/06/mmsi-number-search.html?mmsi=${item.mmsi}`"
                     target="_blank"
-                    class="text-blue-600 hover:underline dark:text-blue-400"
+                    class="boat-details-link"
                   >
                     MarineVesselTraffic
                     <va-icon name="fa-external-link" size="small" />
@@ -172,12 +170,12 @@
                 </dd>
               </div>
               <!-- Specifications -->
-              <div class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                <dt class="font-semibold text-gray-800 dark:text-white">
+              <div class="p-3 rounded transition">
+                <dt class="font-semibold">
                   {{ $t('boats.boat.spec.title') }}
                 </dt>
-                <dd class="text-gray-800 dark:text-white">
-                  <a :href="item.spec_url" target="_blank" class="text-blue-600 hover:underline dark:text-blue-400">
+                <dd>
+                  <a :href="item.spec_url" target="_blank" class="boat-details-link">
                     SailboatData.com
                     <va-icon name="fa-external-link" size="small" />
                   </a>
@@ -195,11 +193,11 @@
               </div>
 
               <!-- Offline -->
-              <div class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                <dt class="font-semibold text-gray-800 dark:text-white">
+              <div class="p-3 rounded transition">
+                <dt class="font-semibold">
                   {{ $t('boats.boat.status') }}
                 </dt>
-                <dd class="text-gray-800 dark:text-white">
+                <dd>
                   <router-link :to="{ name: 'monitoring' }">
                     <va-chip
                       :color="!item.offline ? 'success' : 'warning'"
@@ -213,11 +211,11 @@
               </div>
 
               <!-- Configuration -->
-              <div class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                <dt class="font-semibold text-gray-800 dark:text-white">
+              <div class="p-3 rounded transition">
+                <dt class="font-semibold">
                   {{ $t('boats.boat.configuration') }}
                 </dt>
-                <dd class="text-gray-800 dark:text-white">
+                <dd>
                   <router-link :to="{ name: 'boat-mapping' }">
                     <va-chip
                       :color="item.has_config ? 'success' : 'warning'"
@@ -231,8 +229,8 @@
               </div>
 
               <!-- Make & Model -->
-              <div class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                <dt class="font-semibold text-gray-800 dark:text-white">
+              <div class="p-3 rounded transition">
+                <dt class="font-semibold">
                   {{ $t('boats.boat.make_model') }}
                 </dt>
                 <dd>
@@ -257,11 +255,11 @@
               </div>
 
               <!-- Polar -->
-              <div class="hover:bg-gray-100 dark:hover:bg-gray-800 p-3 rounded transition">
-                <dt class="font-semibold text-gray-800 dark:text-white">
+              <div class="p-3 rounded transition">
+                <dt class="font-semibold">
                   {{ $t('boats.boat.polar.title') }}
                 </dt>
-                <dd class="text-gray-800 dark:text-white">
+                <dd>
                   <router-link :to="{ name: 'boat-polar' }">
                     <va-chip
                       :color="item.has_polar ? 'success' : 'warning'"
@@ -276,8 +274,8 @@
 
               <!-- Photo -->
               <template v-if="image_support">
-                <div class="col-span-full mt-6 p-3 rounded transition hover:bg-gray-100 dark:hover:bg-gray-800">
-                  <dt class="font-semibold text-gray-800 dark:text-white">
+                <div class="col-span-full mt-6 p-3 rounded transition">
+                  <dt class="font-semibold">
                     {{ $t('boats.boat.photo') }}
                   </dt>
                   <dd class="mt-2">
@@ -302,7 +300,7 @@
   import { dateFormatUTC } from '../../utils/dateFormatter.js'
   import lMap from '../../components/maps/leafletMap.vue'
   import PhotoUploader from '../../components/PhotoUploader.vue'
-  import { useToast } from 'vuestic-ui'
+  import { useColors, useToast } from 'vuestic-ui'
   import { useVesselStore } from '../../stores/vessel-store'
 
   import vesselData from '../../data/boat.json'
@@ -316,8 +314,8 @@
   const formData = ref({ make_model: '' })
   const isEditing = ref(false)
   const { init: initToast } = useToast()
+  const { getColor, getHoverColor } = useColors()
 
-  // NOTE: assumes vessel-store exposes `id`. Adjust to the real getter/prop name.
   const VesselStore = useVesselStore()
   const { vesselId } = storeToRefs(VesselStore)
 
@@ -518,5 +516,24 @@
   #boat-map {
     width: 100%;
     height: 350px;
+  }
+
+  .boat-details {
+    .boat-details-grid > div:hover {
+      background-color: var(--boat-details-hover);
+    }
+
+    code {
+      background-color: var(--va-background-border);
+    }
+
+    .boat-details-link {
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    .boat-details-link:hover {
+      text-decoration-thickness: 2px;
+    }
   }
 </style>

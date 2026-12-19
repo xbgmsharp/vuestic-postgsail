@@ -5,69 +5,71 @@
 
     <section class="p-4 bg-backgroundSecondary rounded-lg">
       <h3 class="h3 mb-4">{{ t('profile.tabs.notifications.title') }}</h3>
-      <p class="text-sm va-text-secondary mb-4">{{ t('profile.notification_options.channel_help') }}</p>
-      <VaAlert v-if="loadError" color="danger" class="mb-4">
-        {{ t('profile.notification_options.load_error') }}
-        <VaButton class="ml-2" size="small" :loading="loadingSettings" @click="loadSettings">
-          {{ t('profile.notification_options.retry') }}
-        </VaButton>
-      </VaAlert>
-      <div
-        v-if="notifications"
-        class="notification-matrix"
-        role="table"
-        :aria-label="t('profile.notification_options.matrix')"
-      >
-        <div class="notification-matrix-row notification-matrix-head" role="row">
-          <span role="columnheader">{{ t('profile.notification_options.type') }}</span>
-          <span class="notification-channel" role="columnheader">
-            <span>{{ t('profile.notification_options.email') }}</span>
-            <VaSwitch
-              :model-value="notifications.email.enabled"
-              :aria-label="t('profile.email_notifications')"
-              :disabled="loadingSettings || saving || globalStore.readOnly"
-              size="small"
-              outline
-              @update:model-value="savePreference('email', 'enabled', $event)"
-            />
-          </span>
-          <span class="notification-channel" role="columnheader">
-            <span>{{ t('profile.notification_options.phone') }}</span>
-            <VaSwitch
-              :model-value="notifications.phone.enabled"
-              :aria-label="t('profile.phone_notifications')"
-              :disabled="loadingSettings || saving || globalStore.readOnly"
-              size="small"
-              outline
-              @update:model-value="savePreference('phone', 'enabled', $event)"
-            />
-          </span>
-        </div>
-        <div v-for="section in sections" :key="section.key" class="notification-section" role="rowgroup">
-          <div class="notification-group" role="row">
-            <span role="cell">{{ t(`profile.notification_options.${section.key}`) }}</span>
+      <div class="pl-4 border-l-2 border-primary">
+        <p class="text-sm va-text-secondary mb-4">{{ t('profile.notification_options.channel_help') }}</p>
+        <VaAlert v-if="loadError" color="danger" class="mb-4">
+          {{ t('profile.notification_options.load_error') }}
+          <VaButton class="ml-2" size="small" :loading="loadingSettings" @click="loadSettings">
+            {{ t('profile.notification_options.retry') }}
+          </VaButton>
+        </VaAlert>
+        <div
+          v-if="notifications"
+          class="notification-matrix"
+          role="table"
+          :aria-label="t('profile.notification_options.matrix')"
+        >
+          <div class="notification-matrix-row notification-matrix-head" role="row">
+            <span role="columnheader">{{ t('profile.notification_options.type') }}</span>
+            <span class="notification-channel" role="columnheader">
+              <span>{{ t('profile.notification_options.email') }}</span>
+              <VaSwitch
+                :model-value="notifications.email.enabled"
+                :aria-label="t('profile.email_notifications')"
+                :disabled="loadingSettings || saving || globalStore.readOnly"
+                size="small"
+                outline
+                @update:model-value="savePreference('email', 'enabled', $event)"
+              />
+            </span>
+            <span class="notification-channel" role="columnheader">
+              <span>{{ t('profile.notification_options.phone') }}</span>
+              <VaSwitch
+                :model-value="notifications.phone.enabled"
+                :aria-label="t('profile.phone_notifications')"
+                :disabled="loadingSettings || saving || globalStore.readOnly"
+                size="small"
+                outline
+                @update:model-value="savePreference('phone', 'enabled', $event)"
+              />
+            </span>
           </div>
-          <div class="pl-4 border-l-2 border-primary">
-            <div v-for="row in section.rows" :key="row" class="notification-matrix-row" role="row">
-              <span class="notification-type" role="cell">
-                <span class="font-semibold">{{ t(`profile.notification_options.${row}`) }}</span>
-                <span class="text-sm va-text-secondary">{{ t(`profile.notification_options.${row}_help`) }}</span>
-              </span>
-              <span v-for="channel in channels" :key="channel" class="notification-cell" role="cell">
-                <VaSwitch
-                  :model-value="notifications[channel][row]"
-                  :aria-label="
-                    t('profile.notification_options.switch_label', {
-                      type: t(`profile.notification_options.${row}`),
-                      channel: t(`profile.notification_options.${channel}`),
-                    })
-                  "
-                  :disabled="loadingSettings || saving || globalStore.readOnly"
-                  size="small"
-                  outline
-                  @update:model-value="savePreference(channel, row, $event)"
-                />
-              </span>
+          <div v-for="section in sections" :key="section.key" class="notification-section" role="rowgroup">
+            <div class="notification-group" role="row">
+              <span role="cell">{{ t(`profile.notification_options.${section.key}`) }}</span>
+            </div>
+            <div>
+              <div v-for="row in section.rows" :key="row" class="notification-matrix-row" role="row">
+                <span class="notification-type" role="cell">
+                  <span class="font-semibold">{{ t(`profile.notification_options.${row}`) }}</span>
+                  <span class="text-sm va-text-secondary">{{ t(`profile.notification_options.${row}_help`) }}</span>
+                </span>
+                <span v-for="channel in channels" :key="channel" class="notification-cell" role="cell">
+                  <VaSwitch
+                    :model-value="notifications[channel][row]"
+                    :aria-label="
+                      t('profile.notification_options.switch_label', {
+                        type: t(`profile.notification_options.${row}`),
+                        channel: t(`profile.notification_options.${channel}`),
+                      })
+                    "
+                    :disabled="loadingSettings || saving || globalStore.readOnly"
+                    size="small"
+                    outline
+                    @update:model-value="savePreference(channel, row, $event)"
+                  />
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -75,62 +77,106 @@
     </section>
 
     <section class="flex flex-col p-4 space-y-4 bg-backgroundSecondary rounded-lg">
-      <h3 class="h3">{{ t('profile.phone_notifications') }}</h3>
-      <p class="text-sm va-text-secondary">{{ t('profile.msg.phone_notifications') }}</p>
-      <div class="flex flex-col space-y-2">
-        <span class="text-regularMedium font-semibold">{{ t('profile.pushover.pushover') }}</span>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.pushover') }}</p>
-        <div v-if="settings.preferences.pushover_user_key" class="flex items-center space-x-2">
-          <VaIcon name="check_circle" color="success" />
-          <span class="text-sm font-semibold text-success">{{ t('profile.pushover.connected') }}</span>
-        </div>
-        <VaButton
-          v-else-if="pushoverLink"
-          preset="secondary"
-          icon="open_in_new"
-          :href="pushoverLink"
-          target="_blank"
-          rel="noopener noreferrer"
-          :disabled="globalStore.readOnly"
-          class="self-start"
-        >
-          {{ t('profile.pushover.link') }}
-        </VaButton>
-        <div v-else>
+      <h3 class="h3 mb-4">{{ t('profile.phone_notifications') }}</h3>
+      <div class="flex flex-col space-y-4 pl-4 border-l-2 border-primary">
+        <p class="text-sm va-text-secondary">{{ t('profile.msg.phone_notifications') }}</p>
+        <div class="flex flex-col space-y-2">
+          <span class="text-regularMedium font-semibold">{{ t('profile.pushover.pushover') }}</span>
+          <p class="text-sm va-text-secondary">{{ t('profile.msg.pushover') }}</p>
+          <div v-if="settings.preferences.pushover_user_key" class="flex items-center space-x-2">
+            <VaIcon name="check_circle" color="success" />
+            <span class="text-sm font-semibold text-success">{{ t('profile.pushover.connected') }}</span>
+          </div>
           <VaButton
+            v-else-if="pushoverLink"
             preset="secondary"
-            icon="link"
-            :loading="linkLoading"
+            icon="open_in_new"
+            :href="pushoverLink"
+            target="_blank"
+            rel="noopener noreferrer"
             :disabled="globalStore.readOnly"
             class="self-start"
-            @click="loadPushoverLink"
           >
             {{ t('profile.pushover.link') }}
           </VaButton>
+          <div v-else>
+            <VaButton
+              preset="secondary"
+              icon="link"
+              :loading="linkLoading"
+              :disabled="globalStore.readOnly"
+              class="self-start"
+              @click="loadPushoverLink"
+            >
+              {{ t('profile.pushover.link') }}
+            </VaButton>
+          </div>
+        </div>
+        <div class="flex flex-col space-y-2">
+          <span class="text-regularMedium font-semibold">{{ t('profile.telegram_bot.telegram_bot') }}</span>
+          <p class="text-sm va-text-secondary">{{ t('profile.msg.telegram_bot') }}</p>
+          <div
+            v-if="settings.preferences.telegram && settings.preferences.telegram.from"
+            class="flex items-center space-x-2"
+          >
+            <VaIcon name="check_circle" color="success" />
+            <span class="text-sm font-semibold text-success">{{ t('profile.telegram_bot.connected') }}</span>
+          </div>
+          <VaButton
+            v-else
+            preset="secondary"
+            icon="send"
+            href="https://t.me/pgsail_bot"
+            target="_blank"
+            rel="noopener noreferrer"
+            :disabled="globalStore.readOnly"
+            class="self-start"
+          >
+            {{ t('profile.telegram_bot.link') }}
+          </VaButton>
         </div>
       </div>
-      <div class="flex flex-col space-y-2">
-        <span class="text-regularMedium font-semibold">{{ t('profile.telegram_bot.telegram_bot') }}</span>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.telegram_bot') }}</p>
-        <div
-          v-if="settings.preferences.telegram && settings.preferences.telegram.from"
-          class="flex items-center space-x-2"
-        >
-          <VaIcon name="check_circle" color="success" />
-          <span class="text-sm font-semibold text-success">{{ t('profile.telegram_bot.connected') }}</span>
+    </section>
+
+    <section class="p-4 bg-backgroundSecondary rounded-lg">
+      <h3 class="h3 mb-4">
+        {{ t('profile.notification_options.product_updates') }}
+      </h3>
+      <div class="product-update-row pl-4 border-l-2 border-primary">
+        <div class="flex flex-col gap-1 min-w-0">
+          <h3 class="h3 mb-4">
+            {{ t('profile.notification_options.occasional_product_updates') }}
+          </h3>
+          <span class="text-sm va-text-secondary">
+            {{ t('profile.notification_options.occasional_product_updates_help') }}
+          </span>
         </div>
-        <VaButton
-          v-else
-          preset="secondary"
-          icon="send"
-          href="https://t.me/pgsail_bot"
-          target="_blank"
-          rel="noopener noreferrer"
-          :disabled="globalStore.readOnly"
-          class="self-start"
-        >
-          {{ t('profile.telegram_bot.link') }}
-        </VaButton>
+        <VaSwitch
+          :model-value="true"
+          :aria-label="t('profile.notification_options.occasional_product_updates_aria')"
+          disabled
+          size="small"
+          outline
+        />
+      </div>
+    </section>
+
+    <section class="p-4 bg-backgroundSecondary rounded-lg">
+      <h3 class="h3 mb-4">
+        {{ t('profile.notification_options.webhook_notifications') }}
+      </h3>
+      <div class="webhook-row pl-4 border-l-2 border-primary">
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <h3 class="h3 mb-4 va-text-secondary">{{ t('profile.notification_options.webhooks') }}</h3>
+            <VaChip size="small" preset="secondary" class="webhook-coming">
+              {{ t('profile.notification_options.coming') }}
+            </VaChip>
+          </div>
+          <span class="text-sm va-text-secondary">
+            {{ t('profile.notification_options.webhooks_help') }}
+          </span>
+        </div>
       </div>
     </section>
   </div>
@@ -284,6 +330,21 @@
 
   .notification-cell {
     text-align: center;
+  }
+
+  .product-update-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .webhook-row {
+    opacity: 0.65;
+  }
+
+  .webhook-coming {
+    opacity: 0.85;
   }
 
   @container (max-width: 32rem) {

@@ -6,6 +6,7 @@
       :options="options"
       value-by="value"
       outline
+      :disabled="props.disabled"
       @update:modelValue="handleSelect(value, item)"
     />
   </div>
@@ -19,6 +20,10 @@
   const props = defineProps({
     data: Number,
     id: Number,
+    disabled: {
+      type: Boolean,
+      default: false,
+    },
   })
   const emit = defineEmits(['clickFromChildComponent'])
 
@@ -38,6 +43,7 @@
   const value = ref(props.data)
 
   function handleSelect(value, item) {
+    if (props.disabled) return
     emit('clickFromChildComponent', value, item)
   }
 </script>

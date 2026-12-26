@@ -8,48 +8,50 @@
           {{ t(`profile.integration.status_${windyStatus.key}`) }}
         </VaChip>
       </div>
-      <!-- NOTE: the name/position disclosure matches the last public SQL (windy_pws_py_fn, dropped in 0.11.1);
-           update profile.windy.msg if the current worker creates the station differently. -->
-      <p class="text-sm va-text-secondary">{{ t('profile.windy.msg') }}</p>
+      <div class="flex flex-col space-y-4 pl-4 border-l-2 border-primary">
+        <!-- NOTE: the name/position disclosure matches the last public SQL (windy_pws_py_fn, dropped in 0.11.1);
+             update profile.windy.msg if the current worker creates the station differently. -->
+        <p class="text-sm va-text-secondary">{{ t('profile.windy.msg') }}</p>
 
-      <div class="flex items-center justify-between">
-        <label class="text-regularMedium font-semibold">{{ t('profile.windy.enabled') }}</label>
-        <VaSwitch
-          :model-value="windyEnabled"
-          size="small"
-          outline
-          :disabled="GlobalStore.readOnly"
-          @update:model-value="saveWindy"
-        />
-      </div>
+        <div class="flex items-center justify-between">
+          <label class="text-regularMedium font-semibold">{{ t('profile.windy.enabled') }}</label>
+          <VaSwitch
+            :model-value="windyEnabled"
+            size="small"
+            outline
+            :disabled="GlobalStore.readOnly"
+            @update:model-value="saveWindy"
+          />
+        </div>
 
-      <!-- station_id / password / last_metric come from vessel settings (metadata.user_data.windy) -->
-      <div v-if="windyEnabled || settings.windy?.station_id" class="flex flex-col space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span class="va-text-secondary">{{ t('profile.windy.station') }}</span>
-          <a
-            v-if="settings.windy?.station_id"
-            :href="t('profile.url.public_windy', [settings.windy.station_id])"
-            target="_blank"
-            class="va-link link"
-            >pws-{{ settings.windy.station_id }}</a
-          >
-          <span v-else class="text-secondary">{{ t('profile.windy.station_pending') }}</span>
-        </div>
-        <div v-if="settings.windy?.password" class="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span class="va-text-secondary">{{ t('profile.windy.password') }}</span>
-          <span class="flex items-center gap-1">
-            <span class="font-mono">{{ showWindyPassword ? settings.windy.password : '••••••••' }}</span>
-            <VaIcon
-              :name="showWindyPassword ? 'visibility_off' : 'visibility'"
-              class="cursor-pointer"
-              @click="showWindyPassword = !showWindyPassword"
-            />
-          </span>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span class="va-text-secondary">{{ t('profile.windy.last_metric') }}</span>
-          <span>{{ formatTs(settings.windy?.last_metric) }}</span>
+        <!-- station_id / password / last_metric come from vessel settings (metadata.user_data.windy) -->
+        <div v-if="windyEnabled || settings.windy?.station_id" class="flex flex-col space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span class="va-text-secondary">{{ t('profile.windy.station') }}</span>
+            <a
+              v-if="settings.windy?.station_id"
+              :href="t('profile.url.public_windy', [settings.windy.station_id])"
+              target="_blank"
+              class="va-link link"
+              >pws-{{ settings.windy.station_id }}</a
+            >
+            <span v-else class="text-secondary">{{ t('profile.windy.station_pending') }}</span>
+          </div>
+          <div v-if="settings.windy?.password" class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span class="va-text-secondary">{{ t('profile.windy.password') }}</span>
+            <span class="flex items-center gap-1">
+              <span class="font-mono">{{ showWindyPassword ? settings.windy.password : '••••••••' }}</span>
+              <VaIcon
+                :name="showWindyPassword ? 'visibility_off' : 'visibility'"
+                class="cursor-pointer"
+                @click="showWindyPassword = !showWindyPassword"
+              />
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span class="va-text-secondary">{{ t('profile.windy.last_metric') }}</span>
+            <span>{{ formatTs(settings.windy?.last_metric) }}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -62,83 +64,83 @@
           {{ t(`profile.integration.status_${status.key}`) }}
         </VaChip>
       </div>
-      <p class="text-sm va-text-secondary">{{ t('profile.msg.noforeignland_enabled') }}</p>
+      <div class="flex flex-col space-y-4 pl-4 border-l-2 border-primary">
+        <p class="text-sm va-text-secondary">{{ t('profile.msg.noforeignland_enabled') }}</p>
 
-      <div class="flex flex-col space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-regularMedium font-semibold">{{ t('profile.noforeignland_enabled') }}</label>
-          <VaSwitch
-            :model-value="nfl.enabled"
-            size="small"
-            outline
-            :disabled="GlobalStore.readOnly || needsKey"
-            @update:model-value="saveField('enabled', $event)"
-          />
-        </div>
-        <p v-if="needsKey" class="text-sm va-text-secondary">{{ t('profile.noforeignland.enable_requires_key') }}</p>
-      </div>
-
-      <div class="flex flex-col space-y-1">
-        <label class="text-regularMedium font-semibold">{{ t('profile.noforeignland_api_key') }}</label>
-        <p class="text-sm va-text-secondary">{{ t('profile.msg.noforeignland_api_key') }}</p>
-        <VaInput
-          v-model="apiKey"
-          :type="showKey ? 'text' : 'password'"
-          outline
-          autocomplete="off"
-          :placeholder="t('profile.noforeignland.api_key_placeholder')"
-          :disabled="GlobalStore.readOnly"
-          @change="saveApiKey"
-        >
-          <template #appendInner>
-            <VaIcon
-              :name="showKey ? 'visibility_off' : 'visibility'"
-              class="cursor-pointer"
-              :title="t(showKey ? 'profile.noforeignland.hide_key' : 'profile.noforeignland.show_key')"
-              @click="showKey = !showKey"
+        <div class="flex flex-col space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-regularMedium font-semibold">{{ t('profile.noforeignland_enabled') }}</label>
+            <VaSwitch
+              :model-value="nfl.enabled"
+              size="small"
+              outline
+              :disabled="GlobalStore.readOnly || needsKey"
+              @update:model-value="saveField('enabled', $event)"
             />
-          </template>
-        </VaInput>
-      </div>
-
-      <!-- Sync status: last_metric, last_sent and error are written by the backend -->
-      <div v-if="hasSyncData" class="flex flex-col space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span class="va-text-secondary">{{ t('profile.noforeignland.last_metric') }}</span>
-          <span>{{ formatTs(nfl.last_metric) }}</span>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span class="va-text-secondary">{{ t('profile.noforeignland.last_sent') }}</span>
-          <span>{{ formatTs(nfl.last_sent) }}</span>
-        </div>
-        <VaAlert v-if="currentError" color="danger" outline class="m-0">
-          <div class="text-sm font-semibold">
-            {{ t('profile.noforeignland.last_error') }}
-            <span v-if="currentError.at"> · {{ dateFormatUTC(currentError.at) }}</span>
           </div>
-          <div class="text-sm">{{ currentError.message }}</div>
-        </VaAlert>
+          <p v-if="needsKey" class="text-sm va-text-secondary">{{ t('profile.noforeignland.enable_requires_key') }}</p>
+        </div>
+
+        <div class="flex flex-col space-y-1">
+          <label class="text-regularMedium font-semibold">{{ t('profile.noforeignland_api_key') }}</label>
+          <p class="text-sm va-text-secondary">{{ t('profile.msg.noforeignland_api_key') }}</p>
+          <VaInput
+            v-model="apiKey"
+            :type="showKey ? 'text' : 'password'"
+            outline
+            autocomplete="off"
+            :placeholder="t('profile.noforeignland.api_key_placeholder')"
+            :disabled="GlobalStore.readOnly"
+            @change="saveApiKey"
+          >
+            <template #appendInner>
+              <VaIcon
+                :name="showKey ? 'visibility_off' : 'visibility'"
+                class="cursor-pointer"
+                :title="t(showKey ? 'profile.noforeignland.hide_key' : 'profile.noforeignland.show_key')"
+                @click="showKey = !showKey"
+              />
+            </template>
+          </VaInput>
+        </div>
+
+        <!-- Sync status: last_metric, last_sent and error are written by the backend -->
+        <div v-if="hasSyncData" class="flex flex-col space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span class="va-text-secondary">{{ t('profile.noforeignland.last_metric') }}</span>
+            <span>{{ formatTs(nfl.last_metric) }}</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span class="va-text-secondary">{{ t('profile.noforeignland.last_sent') }}</span>
+            <span>{{ formatTs(nfl.last_sent) }}</span>
+          </div>
+          <VaAlert v-if="currentError" color="danger" outline class="m-0">
+            <div class="text-sm font-semibold">
+              {{ t('profile.noforeignland.last_error') }}
+              <span v-if="currentError.at"> · {{ dateFormatUTC(currentError.at) }}</span>
+            </div>
+            <div class="text-sm">{{ currentError.message }}</div>
+          </VaAlert>
+        </div>
       </div>
     </div>
 
     <!-- MCP Integration -->
     <div class="flex flex-col p-4 space-y-4 bg-backgroundSecondary rounded-lg">
       <h3 class="h3">{{ t('profile.mcp_integration') }}</h3>
-      <p class="text-sm va-text-secondary">{{ t('profile.msg.mcp_integration') }}</p>
-      <template v-if="kcEnabled">
-        <VaAlert color="success" outline class="m-0">
+      <div class="flex flex-col space-y-4 pl-4 border-l-2 border-primary">
+        <p class="text-sm va-text-secondary">{{ t('profile.msg.mcp_integration') }}</p>
+        <VaAlert v-if="kcEnabled" color="success" outline class="m-0">
           <template #icon><VaIcon size="20px" name="check_circle" /></template>
           {{ t('profile.msg.mcp_sso_access') }}
         </VaAlert>
-      </template>
-      <template v-else>
         <div class="flex flex-wrap items-center gap-4">
           <GetMCPToken />
           <a href="https://github.com/xbgmsharp/postgsail-mcp-server" target="_blank" class="va-link link text-sm"
             >PostgSail MCP Server on GitHub</a
           >
         </div>
-      </template>
+      </div>
     </div>
   </div>
 </template>

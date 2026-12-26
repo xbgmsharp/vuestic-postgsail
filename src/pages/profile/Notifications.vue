@@ -183,7 +183,7 @@
 </template>
 
 <script setup>
-  import { ref, onBeforeMount } from 'vue'
+  import { ref, computed, onBeforeMount } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { storeToRefs } from 'pinia'
   import { useToast } from 'vuestic-ui'
@@ -202,17 +202,21 @@
   const linkLoading = ref(false)
   const pushoverLink = ref('')
   const channels = ['email', 'phone']
-  const fields = ['enabled', 'critical', 'navigation', 'alerts', 'friends']
-  const sections = [
-    { key: 'boat', rows: ['critical', 'navigation', 'alerts'] },
-    { key: 'boaters', rows: ['friends'] },
-  ]
+  const sections = computed(() => {
+    const rows = Object.keys(notifications.value?.email ?? {}).filter(
+      (key) => key !== 'enabled' && typeof notifications.value?.phone?.[key] === 'boolean',
+    )
+    return [
+      { key: 'boat', rows: rows.filter((key) => key !== 'friends') },
+      { key: 'boaters', rows: rows.filter((key) => key === 'friends') },
+    ].filter((section) => section.rows.length)
+  })
 
   async function readSettings() {
     const response = await new PostgSail().settings()
     const preferences = response?.settings?.preferences
     const result = preferences?.notifications
-    if (!channels.every((channel) => fields.every((field) => typeof result?.[channel]?.[field] === 'boolean'))) {
+    if (!channels.every((channel) => typeof result?.[channel]?.enabled === 'boolean')) {
       throw new Error('Invalid notification settings response')
     }
     deepMerge(settings.value, response.settings)

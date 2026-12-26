@@ -55,6 +55,9 @@ function parseISODurationSeconds(duration) {
   if (!duration) return 0
   const match = ISO_DURATION_RE.exec(duration)
   if (!match) {
+    // Backend sometimes returns decimal-hours strings like "3.7 hours"
+    const hoursMatch = /^([\d.]+)\s*hours?$/i.exec(String(duration))
+    if (hoursMatch) return parseFloat(hoursMatch[1]) * 3600
     console.warn('[dateFormatter] Could not parse ISO duration:', duration)
     return 0
   }
@@ -333,4 +336,33 @@ export const toISODate = (value) => {
   const month = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
+}
+
+const _timeFormatters = new Map()
+
+/**
+ * Epoch seconds → '6h42 PM' (en) / '18h42' (fr).
+ * @param {number} seconds
+ * @param {{ locale?: string, timeZone?: string }} [opts]
+ */
+export function timeFormatUnix(seconds, { locale = 'fr', timeZone } = {}) {
+  if (seconds == null || !Number.isFinite(Number(seconds))) return ''
+  const h12 = locale.slice(0, 2).toLowerCase() === 'en'
+  const key = `${h12}|${timeZone ?? ''}`
+  let fmt = _timeFormatters.get(key)
+  if (!fmt) {
+    // Fixed 'en-US' for part extraction only: guarantees Latin digits and an 'AM'/'PM' dayPeriod.
+    // The visible pattern is built below, so the UI locale doesn't leak separators.
+    fmt = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric', // 6 / 18, no leading zero
+      minute: '2-digit',
+      hourCycle: h12 ? 'h12' : 'h23', // h12 → midnight is 12, not 0
+      ...(timeZone && { timeZone }),
+    })
+    _timeFormatters.set(key, fmt)
+  }
+  const parts = fmt.formatToParts(new Date(Number(seconds) * 1000))
+  const get = (type) => parts.find((p) => p.type === type)?.value ?? ''
+  const hm = `${get('hour')}h${get('minute')}`
+  return h12 ? `${hm} ${get('dayPeriod').toUpperCase()}` : hm
 }

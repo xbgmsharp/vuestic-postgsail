@@ -96,7 +96,7 @@ class ApiClient extends HttpClient {
     return this.post(`rpc/pushover_subscribe_link_fn`)
   }
   async get_vessel_monitoring() {
-    return this.get(`metadata?select=configuration,available_keys`)
+    return this.get(`metadata?select=configuration,available_keys`, { cache: 'reload' })
   }
   async update_vessel_monitoring(payload: JSObj) {
     return this.patch('metadata', payload)
@@ -390,17 +390,21 @@ class ApiClient extends HttpClient {
     return this.get(`monitoring_view`)
   }
 
-  async monitoring2() {
+  async monitoring2(options?: RequestInit) {
     //return this.get(`monitoring_view2?key=ilike.${key}`)
     /*
     return this.get(
       `monitoring_view2?key=ilike(any).{tanks.%.capacity%,electrical.solar.%.panelPower,electrical.batteries%stateOfCharge}`,
     )
     */
-    return this.get(`monitoring_view2`)
+    return this.get(`monitoring_view2`, options)
   }
-  async monitoring_live() {
-    return this.get(`monitoring_live`)
+  async monitoring_live(options?: RequestInit) {
+    return this.get(`monitoring_live`, options)
+  }
+
+  async monitoring_history_path(payload: { _paths: string[]; time_interval: string }) {
+    return this.post(`rpc/monitoring_history_path_fn`, payload)
   }
 
   async explore() {
@@ -409,6 +413,10 @@ class ApiClient extends HttpClient {
 
   async history(payload: JSObj) {
     return this.post(`rpc/monitoring_history_fn`, payload)
+  }
+
+  async forecast() {
+    return this.post(`rpc/forecast_fn`)
   }
 
   /*

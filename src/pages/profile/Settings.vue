@@ -35,13 +35,15 @@
 </template>
 
 <script lang="ts" setup>
-  import { defineAsyncComponent, ref, computed } from 'vue'
+  import { defineAsyncComponent, ref, computed, watch } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { storeToRefs } from 'pinia'
+  import { useRoute } from 'vue-router'
   import { useGlobalStore } from '../../stores/global-store'
 
   const { t } = useI18n()
   const { isMobile } = storeToRefs(useGlobalStore())
+  const route = useRoute()
 
   const tabOptions = computed(() => [
     { value: 'OverviewTab', label: t('profile.tabs.overview.title') },
@@ -65,7 +67,18 @@
     (e: 'submit', data: any): void
   }>()
 
-  const activeTabName = ref<keyof typeof tabs>('OverviewTab')
+  const activeTabName = ref<keyof typeof tabs>(
+    typeof route.query.tab === 'string' && route.query.tab in tabs
+      ? (route.query.tab as keyof typeof tabs)
+      : 'OverviewTab',
+  )
+
+  watch(
+    () => route.query.tab,
+    (tab) => {
+      if (typeof tab === 'string' && tab in tabs) activeTabName.value = tab as keyof typeof tabs
+    },
+  )
 
   function submit(data: any) {
     emit('submit', data)
